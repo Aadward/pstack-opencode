@@ -1,0 +1,23 @@
+{
+  "name": "opencode-pstack",
+  "upstream": {
+    "repo": "https://github.com/cursor/plugins",
+    "path": "pstack",
+    "ref": "main",
+    "commit": "d618077ddf2fa8e8f35e0616b18c8692677a4efb",
+    "pluginVersion": "0.15.51",
+    "license": "MIT",
+    "author": "Lauren Tan"
+  },
+  "importedAt": "2026-12-10T13:25:44.550Z",
+  "skills": 61,
+  "frontmatterKeysDropped": {},
+  "overridden": [
+    "skills\\poteto-mode\\SKILL.md",
+    "skills\\pstack\\SKILL.md",
+    "skills\\setup-pstack\\SKILL.md"
+  ],
+  "excluded": [
+    "statechart\\scripts\\test"
+  ]
+}

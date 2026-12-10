@@ -1,0 +1,126 @@
+#!/usr/bin/env node
+// Check the contract every install depends on. Fails on anything that would make a
+// skill or agent parse on one machine and vanish on another.
+//
+//   node scripts/verify.mjs [--root <installed skills root>]
+
+import { readdir, readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const CURSOR_KEYS = ["icon", "color", "paths"];
+
+function arg(name) {
+  const i = process.argv.indexOf(name);
+  return i === -1 ? undefined : process.argv[i + 1];
+}
+
+function frontmatter(text) {
+  const normalized = text.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  if (!normalized.startsWith("---\n")) return { keys: new Set(), data: {} };
+  const end = normalized.indexOf("\n---", 4);
+  if (end === -1) return { keys: new Set(), data: {} };
+  const lines = normalized.slice(4, end).split("\n");
+  const keys = new Set();
+  const data = {};
+  for (const line of lines) {
+    const match = /^([A-Za-z0-9_-]+)\s*:\s*(.*)$/.exec(line);
+    if (!match) continue;
+    keys.add(match[1]);
+    data[match[1]] = match[2].trim().replace(/^["']|["']$/g, "");
+  }
+  return { keys, data };
+}
+
+const errors = [];
+const warnings = [];
+
+async function checkSkills(root) {
+  const entries = await readdir(root, { withFileTypes: true });
+  const dirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
+
+  for (const id of dirs) {
+    const file = path.join(root, id, "SKILL.md");
+    if (!existsSync(file)) {
+      errors.push(`${id}: missing SKILL.md`);
+      continue;
+    }
+
+    const { keys, data } = frontmatter(await readFile(file, "utf8"));
+    if (!data.name) errors.push(`${id}: missing name`);
+    if (data.name && data.name !== id) errors.push(`${id}: name "${data.name}" does not match directory`);
+    if (!KEBAB.test(id)) errors.push(`${id}: id is not kebab-case`);
+    if (!data.description) errors.push(`${id}: missing description`);
+    for (const key of CURSOR_KEYS) {
+      if (keys.has(key)) errors.push(`${id}: Cursor-only frontmatter key "${key}" survived`);
+    }
+  }
+
+  return dirs;
+}
+
+async function checkRouting(root) {
+  const mode = path.join(root, "poteto-mode", "SKILL.md");
+  const playbooks = path.join(root, "poteto-mode", "playbooks");
+  if (!existsSync(mode) || !existsSync(playbooks)) {
+    errors.push("poteto-mode: SKILL.md or playbooks/ missing");
+    return;
+  }
+
+  const body = await readFile(mode, "utf8");
+  const section = body.split("## Playbooks")[1] ?? "";
+  const slug = (value) =>
+    value
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "");
+  const flat = `-${slug(section)}-`;
+  const onDisk = new Set(
+    (await readdir(playbooks))
+      .filter((file) => file.endsWith(".md"))
+      .map((file) => file.replace(/\.md$/, "")),
+  );
+
+  for (const id of onDisk) {
+    if (!flat.includes(`-${id}-`)) {
+      errors.push(`routing: ${id}.md on disk but not named in poteto-mode's Playbooks section`);
+    }
+  }
+
+  console.log(`routing: ${onDisk.size} playbooks on disk, all named in poteto-mode`);
+}
+
+async function checkAgents() {
+  const file = path.join(ROOT, "src", "index.ts");
+  const source = await readFile(file, "utf8");
+  const ids = new Set([...source.matchAll(/id:\s*"(pstack-[a-z]+)"/g)].map((match) => match[1]));
+  const expected = ["pstack-code", "pstack-explore", "pstack-judge", "pstack-mode", "pstack-reviewer", "pstack-worker"];
+  for (const id of expected) if (!ids.has(id)) errors.push(`agents: ${id} not registered in src/index.ts`);
+  for (const id of ids) if (!expected.includes(id)) warnings.push(`agents: unexpected role ${id}`);
+}
+
+async function main() {
+  const root = path.resolve(arg("--root") ?? path.join(ROOT, "skills"));
+  if (!existsSync(root)) {
+    console.error(`missing skills root: ${root}`);
+    process.exit(1);
+  }
+
+  const dirs = await checkSkills(root);
+  await checkRouting(root);
+  await checkAgents();
+
+  console.log(`checked ${dirs.length} skill(s) in ${root}`);
+  for (const warning of warnings) console.log(`warning: ${warning}`);
+  for (const error of errors) console.error(`error: ${error}`);
+  if (errors.length) process.exit(1);
+  console.log("ok");
+}
+
+main().catch((error) => {
+  console.error(error);
+  process.exit(1);
+});
