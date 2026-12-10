@@ -27,7 +27,8 @@ or select the **pstack-mode** agent and type normally, or mention `@pstack` in a
 
 - **61 skills** registered at runtime: the 22 playbooks, 24 principles, and the situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …). Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
 - **6 agents**: `pstack-mode` (primary) plus `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore` (denies edit and shell), `pstack-reviewer` (cannot spawn).
-- **`pstack_spawn` tool**: delegate to a role with an optional per-call model. OpenCode normally picks a model per agent, not per call; this restores the Cursor behaviour. Omit `model` to inherit the parent session model.
+- **`pstack_spawn` tool**: delegate to a role with an optional per-call model. OpenCode normally picks a model per agent, not per call; this restores the Cursor behaviour. Omit `model` to use the role's configured route, then the parent session model.
+- **Optional `/pstack-setup`**: one JSON file assigns a model per role. Unset roles inherit. Nothing breaks if you never run it.
 - **An autonomy guard**: `git push --force`, deploys, `rm -rf /`-class deletes, and outward messages (`gh pr comment`, `npm publish`) are upgraded to `ask`. Nothing else is interrupted.
 - **Scripts unchanged**: `watch-pr`, `worktree-audit.sh`, `bootstrap.ts`, `log.sh`, the statechart renderer, and the verification-skill generators.
 
@@ -66,22 +67,50 @@ PSTACK_DEBUG=1 opencode run --standalone --archived "Reply with exactly: OK"
 Expected, in the logs:
 
 ```
-[pstack] loaded 61 skills, 6 agents, 1 command, 1 tool, 1 guard
+[pstack] loaded 61 skills, 6 agents, 2 commands, 1 tool, 1 guard
+[pstack] models: none, every role inherits
 ```
 
 Then check `opencode debug agents` lists `pstack-mode` and the five roles, none with a `model` field.
 
+For the filesystem side — loader target, competing skill roots, model routes, OpenCode version — run:
+
+```sh
+opencode-pstack doctor
+```
+
+It prints one `ok` / `warn` / `fail` line per check and exits non-zero on a failure.
+
 ## Per-role models
 
-Today every role inherits. To pin one, call `pstack_spawn` with an explicit route:
+Out of the box every role inherits the session model, including `pstack_spawn`. Two ways to change that:
 
+- One call: `pstack_spawn({ role: "judge", model: "anthropic/claude-sonnet-5-5#high", brief: "..." })`. An invalid route fails loudly.
+- Persistently: run `/pstack-setup`, which detects the routes this install offers and writes one file, `~/.config/opencode/pstack.models.json` (`$XDG_CONFIG_HOME/opencode/…`, or `PSTACK_MODELS_FILE`). `/pstack-setup` is optional; nothing else depends on it.
+
+```json
+{
+  "budget": "large",
+  "roles": {
+    "feature, refactoring": "anthropic/claude-sonnet-5-5#high",
+    "bug-fix": "inherit-parent",
+    "perf-issue": "inherit-parent",
+    "hillclimb": "inherit-parent",
+    "judgment and prose": "openai/gpt-5-5#high",
+    "arena runners": ["anthropic/claude-sonnet-5-5#high", "google/gemini-4-pro#high"],
+    "arena cross-judge pool": ["openai/gpt-5-5#high"],
+    "swarm workers": "inherit-parent",
+    "interrogate reviewers": ["openai/gpt-5-5#high", "google/gemini-4-pro#high"]
+  }
+}
 ```
-pstack_spawn({ role: "judge", model: "anthropic/claude-sonnet-5-5#high", brief: "..." })
-```
 
-Use a route `opencode models` lists. An invalid route fails loudly; it is never silently swapped.
+The plugin validates every route against the models the session actually offers. A route that is not available is reported at startup and that role inherits instead; it is never silently swapped. `pstack_spawn` re-reads the file on every call, so a setup change applies to the next delegation without a restart. Agent-level defaults pick up the file when the plugin loads.
 
-A persistent per-role table (the Cursor `pstack-models.mdc` equivalent) is the next step and is not in this build.
+## Duplicate skill roots
+
+If pstack is also installed from an older skill-only port (for example `~/.agents/skills` or `~/.config/opencode/skills`), OpenCode sees two definitions for the same id and keeps the one loaded from disk — the plugin's copy does not win. `opencode-pstack doctor` and the startup log both name the overlap; remove the other copy to get this package's version. Routing still reads this package's files by absolute path, and `/pstack` is unaffected because that id exists only here.
+
 
 ## What does not port
 
