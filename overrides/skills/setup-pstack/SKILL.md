@@ -1,81 +1,83 @@
 ---
 name: setup-pstack
-description: Configure which models pstack uses per role and at what reasoning budget. Detects the routes this harness actually offers and writes a rule file that overrides the skill defaults. Use for /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
+description: Configure which models pstack uses per role and at what reasoning budget. Detects the routes this session actually offers and writes one JSON file that overrides the defaults. Use for /pstack-setup, /setup-pstack, "configure pstack models", "pstack budget", or changing pstack's model choices.
 ---
 
 # Setup pstack
 
-Write pstack's per-role model rule. The rule file's location is the one thing that differs per harness, so read the **pstack-harness** skill first and use the path it names for this harness. On Cursor that is `~/.cursor/rules/pstack-models.mdc`; on DeepSeek Harness `~/.dsh/pstack-models.md`; on Claude Code `~/.claude/rules/pstack-models.md`; on OpenCode there is no rule file, because it selects a model per agent, so the same table is written into each `pstack-*` agent instead.
+pstack works with no model file at all: every role then inherits the session model. This skill is the optional step that gives roles different models.
+
+OpenCode takes a model per agent, not per task, so the file is read when `pstack_spawn` creates a child and when the plugin registers the agents. One file, one source of truth.
+
+The `/pstack-setup` command passes you the absolute path. When you were not started that way, the path is `pstack.models.json` inside the OpenCode config directory: `$XDG_CONFIG_HOME/opencode/pstack.models.json`, or `~/.config/opencode/pstack.models.json` when `XDG_CONFIG_HOME` is unset.
 
 ## Steps
 
 ### 1. Detect available routes
 
-Enumerate the model routes you can actually pass to a delegated subagent in this session. That is the dependable source, not a vendor list you remember.
+Use what this session can actually run, not a vendor list you remember.
 
-- **DeepSeek Harness:** call `list_subagent_models` with no arguments for the authorized providers, then with a provider for its models, then with a provider and model for its reasoning efforts.
-- **OpenCode:** read `opencode.jsonc` providers, or run `opencode models`.
-- **Claude Code:** the `model` values on the `Agent` tool schema, each with its `effort` values.
-- **Cursor:** the model slugs `Task` accepts.
+- The `pstack-mode` instructions list the routes the plugin already validated this session.
+- `opencode models` lists `provider/model` routes.
+- A route is `provider/model` or `provider/model#variant`, for example `opencode-go/deepseek-v4.1-flash`.
 
-If you cannot detect any, ask the user to paste what they have access to. Never write a route you have not confirmed. `inherit-parent` and `auto` are always valid even though nothing detects them: both mean "this role runs on the parent session model".
+If you cannot detect any route, ask the user to paste what they can access. Never write a route you have not confirmed. `inherit-parent` and `auto` are always valid: both mean "run on the parent session model".
 
 ### 2. Load current state
 
-The default role-to-model mapping is the shape shown in step 5. If the rule file already exists, read it and treat its `# budget` line and its role values as the current choices. Otherwise start from the defaults.
+Read the model file if it exists. Its `budget` and its role values are the current choices; otherwise start from the defaults, which are all `inherit-parent`.
 
-Drop any line whose role is not in step 5. Those are retired roles: older pstack versions used names such as `hardest tasks`, `architect runners`, `reflect tooling`, and `why investigators`, and a rule that still carries one was written by an older version.
-
-A rule without a `# defaults: 3` line came from an older setup, which wrote a line for every role, so some of its values are old defaults rather than choices. Before step 3, treat every value in such a rule as a default, not a decision, and say so when you report back.
-
-Every other value is the user's choice and stays, including an `inherit-parent` or `auto` value. Tell the user which lines you dropped and which values you replaced.
+Keep only roles in step 5. A role that step 5 does not name was written by an older pstack and is dropped, and you say which ones you dropped.
 
 ### 3. Budget, map, and confirm
 
-**(a) Ask for a budget.** Offer these three options with these exact labels, and name the current budget when the rule records one. With no rule, say that `large` matches the skill defaults.
+**(a) Ask for a budget.** Offer these three options with these exact labels, and name the current budget when the file records one. With no file, say that `large` matches the skill defaults.
 
 - `large — xhigh reasoning`
 - `medium — high reasoning`
 - `small — medium reasoning`
 
-**(b) Apply it.** Build the working table from the defaults, keeping any role the user already pinned. Each role has a target effort: its default's effort moved by the budget. `large` keeps it, `medium` lowers it one step, `small` lowers it two steps, on the ladder `xhigh` > `high` > `medium` > `low`. No role runs above the top effort this harness offers, and a target at the bottom of the ladder stays there.
-
-Effort is whatever the harness calls it. On a harness with one model per family, move the reasoning effort, not the model name. On a harness whose effort is part of the identifier, change only that part and keep the rest of the identifier intact. If a target lands on a combination the harness does not offer, take the closest one at or below the target in the same family, and mark the role as needing a choice when there is none.
+**(b) Apply it.** Keep any role the user already pinned. Each role's default effort moves by the budget: `large` keeps it, `medium` lowers it one step, `small` two steps, on the ladder `xhigh` > `high` > `medium` > `low`. Effort here is a variant suffix such as `#high` when the route offers that variant. If a target combination is not offered, take the closest one at or below the target in the same family, and mark the role as needing a choice when there is none.
 
 **(c) Show the roles and confirm.** Show every role with its model, marking any route that was not in the detected set as needing a choice. Then ask whether to accept as-is or change specific roles, offering the detected routes at or below the top effort plus `inherit-parent` and `auto`.
 
-For a panel role the value is a list, and one subagent runs per entry, alias entries included, so the list length sets the count. `arena cross-judge pool` is also a list, but Arena runs one judge: it tries only values from a vendor other than the parent's, in list order, so order it by preference. `inherit-parent` or `auto` never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm, and it is also the model every verifier runs on.
+For a panel role the value is an array, and `pstack_spawn` runs one child per entry, alias entries included, so the array length sets the count. `arena cross-judge pool` is also an array, but arena runs one judge: it tries only entries from a vendor other than the parent's, in order, so order it by preference. `inherit-parent` or `auto` never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
 
 ### 4. Validate
 
-Every real route written must be in the detected set and at or below the top effort. `inherit-parent` and `auto` always pass. If a chosen route is not available, stop and ask again.
+Every real route must be in the detected set. `inherit-parent` and `auto` always pass. If a chosen route is not available, stop and ask again.
 
-### 5. Write the rule
+### 5. Write the file
 
-Overwrite the whole file, so re-runs stay idempotent. Keep the comment lines: they are what makes the file legible to the next reader, and they are what a later run reads to detect its own vintage. Shape:
+Overwrite the whole file so re-runs stay idempotent. One line per role, plus the budget:
 
+```json
+{
+  "budget": "large",
+  "roles": {
+    "feature, refactoring": "provider/model#variant",
+    "bug-fix": "inherit-parent",
+    "perf-issue": "inherit-parent",
+    "hillclimb": "inherit-parent",
+    "judgment and prose": "inherit-parent",
+    "arena runners": ["provider/model", "provider/model"],
+    "arena cross-judge pool": ["provider/model"],
+    "swarm workers": "inherit-parent",
+    "interrogate reviewers": ["provider/model", "provider/model"]
+  }
+}
 ```
-# pstack model configuration. One line per role. Delete a line to fall back to the skill default.
-# A value of `inherit-parent` or `auto` runs the role on the parent session model.
-# Alias entries in a panel list still count toward its fan-out.
-# defaults: 3
-# budget: large (xhigh)
-feature, refactoring: <route>
-bug-fix: <route>
-perf-issue: <route>
-hillclimb: <route>
-judgment and prose: <route>
-arena runners: <route>, <route>, <route>
-arena cross-judge pool: <route>, <route>
-swarm workers: <route>
-interrogate reviewers: <route>, <route>, <route>
-```
 
-On Cursor the file keeps its `---` frontmatter with `description` and `alwaysApply: true`; on the other harnesses write the body only. On OpenCode, write these same lines into the `model:` field of each generated `pstack-*` agent, and leave the other agent fields alone.
+Rules for the file:
+
+- Every role in the example must be present, even when its value is `inherit-parent`.
+- A single route is a string; a panel is an array of strings.
+- Do not add keys the plugin does not know: unknown roles are reported at startup and ignored.
+- Do not touch any other file. Agent definitions, commands and skills are registered by the plugin and must not be edited by hand.
 
 ### 6. Confirm
 
-Tell the user the rule was written, where, and that it applies to new sessions; on OpenCode say plainly that it applies to agents spawned after the edit. Re-running this skill updates it.
+Tell the user the file was written and where. `pstack_spawn` reads it on the next delegation; the per-agent defaults apply after OpenCode reloads the plugin (a restart, or a fresh session after reload). Re-running this skill updates the file.
 
 ### 7. Offer a verification skill (optional)
 

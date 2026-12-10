@@ -1,9 +1,12 @@
 {
   "name": "opencode-pstack",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "pstack for OpenCode: Lauren Tan's agent workflow stack, bound natively as skills, agents, commands and a thin plugin.",
   "type": "module",
   "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
   "bin": {
     "opencode-pstack": "./bin/init.mjs"
   },
@@ -22,8 +25,12 @@
     "opencode",
     "opencode-plugin",
     "pstack",
+    "cursor",
     "agent-skills"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "peerDependencies": {
     "@opencode/plugin": ">=2.4.0"
   },
@@ -34,6 +41,8 @@
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
-    "verify": "node scripts/verify.mjs"
+    "verify": "node scripts/verify.mjs",
+    "doctor": "node bin/init.mjs doctor",
+    "prepublishOnly": "npm run typecheck && npm run verify"
   }
 }

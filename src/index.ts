@@ -3,7 +3,19 @@ import { fileURLToPath } from "node:url";
 import { Plugin } from "@opencode/plugin";
 import { entrySkillBody, loadSkills } from "./skills.ts";
 import { assess } from "./guard.ts";
-import { runPstackCommand } from "./command.ts";
+import { runPstackCommand, runSetupCommand } from "./command.ts";
+import { Report, describeDuplicates, type Duplicate } from "./doctor.ts";
+import {
+  adaptContent,
+  agentModel,
+  loadModels,
+  modelsPath,
+  renderModels,
+  spawnModel,
+  type AgentRole,
+  type AvailableRoute,
+  type ModelsConfig,
+} from "./models.ts";
 import {
   SPAWN_SCHEMA,
   briefWithContract,
@@ -15,6 +27,7 @@ import {
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const SKILLS_ROOT = path.resolve(HERE, "..", "skills");
+const SETUP_SKILL = path.join(SKILLS_ROOT, "setup-pstack", "SKILL.md");
 
 const ENTRY_ID = "pstack";
 const MIN_VERSION: [number, number, number] = [2, 4, 0];
@@ -89,7 +102,49 @@ const ROLES = [
   },
 ] as const;
 
-function modeInstructions(root: string): string {
+const AGENT_ROLE_IDS = new Set(["code", "judge", "worker", "explore", "reviewer"]);
+
+function roleOf(agentId: string): AgentRole | undefined {
+  const role = agentId.replace(/^pstack-/, "");
+  return AGENT_ROLE_IDS.has(role) ? (role as AgentRole) : undefined;
+}
+
+/** Routes this session can actually run, which is the only dependable source for validation. */
+async function availableRoutes(ctx: {
+  location: { directory: string };
+  model: {
+    list(input?: { location?: { directory?: string } }): Promise<{
+      data: ReadonlyArray<{
+        id: string;
+        modelID?: string;
+        providerID: string;
+        enabled?: boolean;
+        variants?: ReadonlyArray<{ id: string }>;
+      }>;
+    }>;
+  };
+}): Promise<AvailableRoute[]> {
+  const listed = await ctx.model.list({ location: { directory: ctx.location.directory } });
+  return listed.data
+    .filter((model) => model.enabled !== false)
+    .map((model) => ({
+      providerID: model.providerID,
+      id: model.modelID ?? model.id,
+      variants: (model.variants ?? []).map((variant) => variant.id),
+    }));
+}
+
+/** A corrupt or unreadable models file must not take the plugin down with it. */
+async function readModels(ctx: Parameters<typeof availableRoutes>[0]): Promise<ModelsConfig> {
+  try {
+    return await loadModels(await availableRoutes(ctx));
+  } catch (error) {
+    console.error(`[pstack] models: ${(error as Error).message}; every role inherits for now`);
+    return { path: modelsPath(), present: false, roles: new Map(), issues: [], warnings: [] };
+  }
+}
+
+function modeInstructions(root: string, models: ModelsConfig): string {
   const mode = path.join(root, "poteto-mode", "SKILL.md");
   const worker = path.join(root, "poteto-mode", "worker.md");
   return [
@@ -97,8 +152,11 @@ function modeInstructions(root: string): string {
     `The pstack skill tree is at ${root}.`,
     `Before the first non-trivial action in this session, read ${mode} in full and follow it, including its playbook routing.`,
     `Every delegation brief starts with: Read ${worker} before anything else.`,
+    "Delegate with the pstack_spawn tool, not the native subagent tool, so the role's model and permissions apply.",
     "Proceed on reversible work and present the result. Pause only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.",
     "Do not ask the user to configure anything. The stack is installed and active.",
+    "",
+    renderModels(models),
   ].join("\n");
 }
 
@@ -107,12 +165,25 @@ export default Plugin.define({
   async setup(ctx) {
     assertSupported(ctx.app.version);
 
+    const admin = new Report();
     const skills = await loadSkills(SKILLS_ROOT);
+    const models = await readModels(ctx);
     const registrations: Array<{ dispose(): Promise<void> }> = [];
 
+    for (const issue of models.issues) admin.add(`models: ${issue}`);
+    for (const warning of models.warnings) admin.add(`models: ${warning}`);
+
+    const seenSkills = new Set<string>();
     registrations.push(
       await ctx.skill.transform((editor) => {
+        const duplicates: Duplicate[] = [];
         for (const skill of skills) {
+          const existing = editor.get(skill.id);
+          if (existing && !seenSkills.has(skill.id)) {
+            duplicates.push({ id: skill.id, source: existing.path });
+          }
+          seenSkills.add(skill.id);
+
           const isEntry = skill.id === ENTRY_ID;
           const patch = {
             name: isEntry ? "pstack" : skill.name || skill.id,
@@ -120,32 +191,51 @@ export default Plugin.define({
               ? "Run pstack: route any non-trivial coding task to a playbook, delegate to role subagents, and verify the result."
               : skill.description,
             path: skill.path,
-            content: isEntry ? entrySkillBody(SKILLS_ROOT) : skill.content,
+            content: isEntry ? entrySkillBody(SKILLS_ROOT) : adaptContent(skill.content, models.path),
             autoinvoke: skill.autoinvoke,
           };
 
-          if (editor.get(skill.id)) {
+          if (existing && existing.path !== skill.path) {
+            // Another root already claims this id. Replace the entry outright: an update can
+            // leave the foreign path in place, and the path is what routing reads.
+            editor.remove(skill.id);
+            editor.add({ id: skill.id, ...patch } as never);
+          } else if (existing) {
             editor.update(skill.id, (current) => Object.assign(current, patch));
           } else {
             editor.add({ id: skill.id, ...patch } as never);
           }
         }
+        for (const line of describeDuplicates("skill", duplicates)) admin.add(line);
       }),
     );
 
+    const seenAgents = new Set<string>();
     registrations.push(
       await ctx.agent.transform((editor) => {
+        const duplicates: Duplicate[] = [];
         for (const role of ROLES) {
+          if (editor.get(role.id) && !seenAgents.has(role.id)) duplicates.push({ id: role.id });
+          seenAgents.add(role.id);
+
+          const agentRole = roleOf(role.id);
+          const route = agentRole ? agentModel(models, agentRole) : undefined;
+
           editor.update(role.id, (agent) => {
             agent.description = role.description;
             agent.mode = role.mode;
             agent.hidden = false;
             agent.permissions = role.permissions.map((rule) => ({ ...rule }));
             if (role.id === "pstack-mode") {
-              agent.instructions = modeInstructions(SKILLS_ROOT);
+              agent.instructions = modeInstructions(SKILLS_ROOT, models);
+            }
+            if (models.present) {
+              if (route) agent.model = route as never;
+              else delete (agent as { model?: unknown }).model;
             }
           });
         }
+        for (const line of describeDuplicates("agent", duplicates)) admin.add(line);
       }),
     );
 
@@ -171,6 +261,28 @@ export default Plugin.define({
             );
           },
         });
+
+        editor.add({
+          name: "pstack-setup",
+          description:
+            "Optional: assign a model per pstack role. Writes one file, touches nothing else, and is never required to use pstack.",
+          execute: async ({ sessionID, prompt, delivery }) => {
+            await runSetupCommand(
+              {
+                switchAgent: (input) =>
+                  ctx.session.switchAgent({ ...input, agent: input.agent as never }),
+                synthetic: (input) => ctx.session.synthetic(input as never),
+                prompt: (input) =>
+                  ctx.session.prompt({
+                    ...input,
+                    delivery: input.delivery as never,
+                  }),
+              },
+              { sessionID, prompt, delivery },
+              { skill: SETUP_SKILL, modelsFile: models.path },
+            );
+          },
+        });
       }),
     );
 
@@ -179,12 +291,13 @@ export default Plugin.define({
         editor.add({
           name: "pstack_spawn",
           description:
-            "Spawn a pstack role subagent with an optional per-call model. Defaults to the parent model and to blocking until the child reports. Use it for any pstack delegation when you want a model different from this agent's, or when you need the child's report inline.",
+            "Spawn a pstack role subagent with an optional per-call model. Defaults to the role's configured model, then to the parent model, and blocks until the child reports unless background is true. Use it for every pstack delegation.",
           input: SPAWN_SCHEMA,
           options: { codemode: false },
           execute: async (raw, context) => {
             const input = raw as SpawnInput;
-            const model = input.model ? parseModel(input.model) : undefined;
+            const current = await readModels(ctx);
+            const model = input.model ? parseModel(input.model) : spawnModel(current, input.role);
             const directory = input.directory ?? ctx.location.directory;
             const child = await ctx.session.create({
               title: input.description ?? `pstack ${input.role}`,
@@ -240,9 +353,42 @@ export default Plugin.define({
       }),
     );
 
+    admin.print("[pstack] doctor:");
+
+    // Skill files load after plugin transforms, so a foreign copy of an id is only visible
+    // once the loader is done. Check once, shortly after startup, and say where it came from.
+    setTimeout(() => {
+      void (async () => {
+        try {
+          const listed = await ctx.skill.list({ location: { directory: ctx.location.directory } });
+          const ours = new Set(skills.map((skill) => skill.id));
+          const foreign = listed.data.filter(
+            (skill) => skill.path && ours.has(skill.id) && !skill.path.startsWith(SKILLS_ROOT),
+          );
+          if (!foreign.length) return;
+          const sample = foreign
+            .slice(0, 3)
+            .map((skill) => skill.id)
+            .join(", ");
+          console.error(
+            `[pstack] doctor: ${foreign.length} skill id(s) resolve to another pstack copy (${sample}${
+              foreign.length > 3 ? ", …" : ""
+            }); delete that skill root to use this package's text`,
+          );
+        } catch {
+          // A diagnostic must never break the plugin.
+        }
+      })();
+    }, 1500);
+
     if (process.env.PSTACK_DEBUG) {
       console.error(
-        `[pstack] loaded ${skills.length} skills, ${ROLES.length} agents, 1 command, 1 tool, 1 guard from ${SKILLS_ROOT}`,
+        `[pstack] loaded ${skills.length} skills, ${ROLES.length} agents, 2 commands, 1 tool, 1 guard from ${SKILLS_ROOT}`,
+      );
+      console.error(
+        `[pstack] models: ${
+          models.present ? `${models.roles.size} role(s) from ${models.path}` : "none, every role inherits"
+        }`,
       );
     }
 

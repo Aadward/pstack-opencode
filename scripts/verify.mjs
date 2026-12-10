@@ -102,6 +102,31 @@ async function checkAgents() {
   for (const id of ids) if (!expected.includes(id)) warnings.push(`agents: unexpected role ${id}`);
 }
 
+/** The role table has three copies of the same truth: the plugin, the CLI, and the setup skill. */
+async function checkModels() {
+  const roles = [
+    "feature, refactoring",
+    "bug-fix",
+    "perf-issue",
+    "hillclimb",
+    "judgment and prose",
+    "arena runners",
+    "arena cross-judge pool",
+    "swarm workers",
+    "interrogate reviewers",
+  ];
+  const plugin = await readFile(path.join(ROOT, "src", "models.ts"), "utf8");
+  const setup = await readFile(path.join(ROOT, "overrides", "skills", "setup-pstack", "SKILL.md"), "utf8");
+  const cli = await readFile(path.join(ROOT, "bin", "init.mjs"), "utf8");
+
+  for (const role of roles) {
+    if (!plugin.includes(`"${role}"`)) errors.push(`models: role "${role}" missing from src/models.ts`);
+    if (!setup.includes(`"${role}"`)) errors.push(`models: role "${role}" missing from the setup-pstack override`);
+    if (!cli.includes(`"${role}"`)) errors.push(`models: role "${role}" missing from bin/init.mjs`);
+  }
+  if (!setup.includes("pstack.models.json")) errors.push("models: setup-pstack does not name pstack.models.json");
+}
+
 async function main() {
   const root = path.resolve(arg("--root") ?? path.join(ROOT, "skills"));
   if (!existsSync(root)) {
