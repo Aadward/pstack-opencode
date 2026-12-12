@@ -93,6 +93,49 @@ async function checkRouting(root) {
   console.log(`routing: ${onDisk.size} playbooks on disk, all named in poteto-mode`);
 }
 
+/** The binding is the one file poteto-mode routes to; a missing target is a broken run. */
+async function checkHarness(root) {
+  const file = path.join(root, "pstack-harness", "SKILL.md");
+  if (!existsSync(file)) {
+    errors.push("pstack-harness: SKILL.md missing");
+    return;
+  }
+
+  const body = await readFile(file, "utf8");
+  if (!body.includes("pstack_spawn")) errors.push("pstack-harness: does not name pstack_spawn");
+  for (const role of ["code", "judge", "worker", "explore", "reviewer"]) {
+    if (!body.includes(`pstack-${role}`)) {
+      errors.push(`pstack-harness: does not name pstack-${role}`);
+    }
+  }
+
+  let commit = "";
+  try {
+    const manifest = JSON.parse(await readFile(path.join(ROOT, "pstack.json"), "utf8"));
+    commit = String(manifest.upstream?.commit ?? "");
+  } catch {}
+
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const skill = path.join(root, entry.name, "SKILL.md");
+    if (!existsSync(skill)) continue;
+    const text = await readFile(skill, "utf8");
+    for (const match of text.matchAll(/\]\(\.\.\/pstack-harness\/([^)#]+)(?:#[^)]*)?\)/g)) {
+      const target = path.resolve(root, entry.name, "..", "pstack-harness", match[1]);
+      if (!existsSync(target)) {
+        errors.push(`${entry.name}: link to ../pstack-harness/${match[1]} does not resolve`);
+      }
+    }
+    for (const match of text.matchAll(
+      /https:\/\/github\.com\/cursor\/plugins\/blob\/([0-9a-f]{7,40})\//g,
+    )) {
+      if (commit && !commit.startsWith(match[1])) {
+        errors.push(`${entry.name}: doc link pins ${match[1]}, pstack.json pins ${commit}`);
+      }
+    }
+  }
+}
+
 async function checkAgents() {
   const file = path.join(ROOT, "src", "index.ts");
   const source = await readFile(file, "utf8");
@@ -136,6 +179,7 @@ async function main() {
 
   const dirs = await checkSkills(root);
   await checkRouting(root);
+  await checkHarness(root);
   await checkAgents();
 
   console.log(`checked ${dirs.length} skill(s) in ${root}`);

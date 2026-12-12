@@ -109,7 +109,17 @@ async function copySkills(from, to, dropped) {
   await walk(to);
 }
 
-async function applyOverrides(dropped) {
+async function walkFiles(dir) {
+  const files = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) files.push(...(await walkFiles(full)));
+    else if (entry.isFile()) files.push(full);
+  }
+  return files;
+}
+
+async function applyOverrides() {
   const overrides = path.join(ROOT, "overrides", "skills");
   if (!existsSync(overrides)) return [];
 
@@ -118,10 +128,10 @@ async function applyOverrides(dropped) {
     if (!entry.isDirectory()) continue;
     const source = path.join(overrides, entry.name);
     const target = path.join(ROOT, "skills", entry.name);
-    for (const file of await readdir(source, { withFileTypes: true })) {
-      if (!file.isFile()) continue;
-      await cp(path.join(source, file.name), path.join(target, file.name));
-      applied.push(path.relative(ROOT, path.join(target, file.name)));
+    await mkdir(target, { recursive: true });
+    await cp(source, target, { recursive: true });
+    for (const file of await walkFiles(source)) {
+      applied.push(path.relative(ROOT, path.join(target, path.relative(source, file))));
     }
   }
   return applied;
@@ -141,7 +151,7 @@ async function main() {
     ? path.join(upstream.dir, "skills")
     : upstream.dir;
   await copySkills(sourceSkills, path.join(ROOT, "skills"), dropped);
-  const overridden = await applyOverrides(dropped);
+  const overridden = await applyOverrides();
 
   let manifest = {};
   try {

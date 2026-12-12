@@ -10,11 +10,13 @@
     "author": "Lauren Tan"
   },
   "importedAt": "2026-12-10T13:25:44.550Z",
-  "skills": 61,
+  "skills": 62,
   "frontmatterKeysDropped": {},
   "overridden": [
+    "skills\\poteto-help\\SKILL.md",
     "skills\\poteto-mode\\SKILL.md",
     "skills\\pstack\\SKILL.md",
+    "skills\\pstack-harness\\SKILL.md",
     "skills\\setup-pstack\\SKILL.md"
   ],
   "excluded": [
