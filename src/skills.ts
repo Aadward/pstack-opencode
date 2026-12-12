@@ -88,6 +88,8 @@ export function entrySkillBody(root: string): string {
     "",
     `The pstack skill tree is at \`${root}\`.`,
     "",
+    `The OpenCode binding is \`${path.join(root, "pstack-harness", "SKILL.md")}\`; read it once before the first delegated step.`,
+    "",
     `Read \`${path.join(root, "poteto-mode", "SKILL.md")}\` in full before acting, then follow it,`,
     "including its playbook routing and its delegation contract.",
     "",

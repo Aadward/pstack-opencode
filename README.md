@@ -25,7 +25,8 @@ or select the **pstack-mode** agent and type normally, or mention `@pstack` in a
 
 ## What you get
 
-- **61 skills** registered at runtime: the 22 playbooks, 24 principles, and the situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …). Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
+- **62 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, and the `pstack-harness` OpenCode binding. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
+- **`pstack-harness` binding**: the one page `poteto-mode` reads before delegating. It maps `Task`, `readonly`, `AskQuestion`, the todolist, `/loop`, and the model rule onto `pstack_spawn`, the five role agents, `question`, and the OpenCode tools, so a run does not have to improvise the mapping.
 - **6 agents**: `pstack-mode` (primary) plus `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore` (denies edit and shell), `pstack-reviewer` (cannot spawn).
 - **`pstack_spawn` tool**: delegate to a role with an optional per-call model. OpenCode normally picks a model per agent, not per call; this restores the Cursor behaviour. Omit `model` to use the role's configured route, then the parent session model.
 - **Optional `/pstack-setup`**: one JSON file assigns a model per role. Unset roles inherit. Nothing breaks if you never run it.
@@ -67,7 +68,7 @@ PSTACK_DEBUG=1 opencode run --standalone --archived "Reply with exactly: OK"
 Expected, in the logs:
 
 ```
-[pstack] loaded 61 skills, 6 agents, 2 commands, 1 tool, 1 guard
+[pstack] loaded 62 skills, 6 agents, 2 commands, 1 tool, 1 guard
 [pstack] models: none, every role inherits
 ```
 
@@ -109,7 +110,7 @@ The plugin validates every route against the models the session actually offers.
 
 ## Duplicate skill roots
 
-If pstack is also installed from an older skill-only port (for example `~/.agents/skills` or `~/.config/opencode/skills`), OpenCode sees two definitions for the same id and keeps the one loaded from disk — the plugin's copy does not win. `opencode-pstack doctor` and the startup log both name the overlap; remove the other copy to get this package's version. Routing still reads this package's files by absolute path, and `/pstack` is unaffected because that id exists only here.
+If pstack is also installed from an older skill-only port (for example `~/.agents/skills` or `~/.config/opencode/skills`), OpenCode sees two definitions for the same id and keeps the one loaded from disk — the plugin's copy does not win. `opencode-pstack doctor` and the startup log both name the overlap; remove the other copy to get this package's version. Routing still reads this package's files by absolute path, and `/pstack` is unaffected because that id exists only here. The `pstack-mode` instructions also name this package's `pstack-harness` by absolute path, so delegation keeps the correct binding even when the `pstack-harness` id itself resolves to the older copy.
 
 
 ## What does not port

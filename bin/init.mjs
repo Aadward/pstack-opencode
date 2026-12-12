@@ -240,7 +240,10 @@ async function doctor() {
     ? (await readdir(playbookDir)).filter((file) => file.endsWith(".md"))
     : [];
   if (!existsSync(ENTRY)) problems.push(`package is incomplete: ${ENTRY} is missing`);
-  if (shipped.length !== 61) problems.push(`package ships ${shipped.length} skills, expected 61`);
+  if (!existsSync(path.join(PACKAGE_ROOT, "skills", "pstack-harness", "SKILL.md"))) {
+    problems.push("package is incomplete: skills/pstack-harness/SKILL.md is missing");
+  }
+  if (shipped.length !== 62) problems.push(`package ships ${shipped.length} skills, expected 62`);
   if (playbooks.length !== 22) problems.push(`package ships ${playbooks.length} playbooks, expected 22`);
 
   let upstream = "";

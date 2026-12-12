@@ -150,6 +150,7 @@ function modeInstructions(root: string, models: ModelsConfig): string {
   return [
     "You are running pstack.",
     `The pstack skill tree is at ${root}.`,
+    `The OpenCode binding is at ${path.join(root, "pstack-harness", "SKILL.md")}; read it once before the first delegated step.`,
     `Before the first non-trivial action in this session, read ${mode} in full and follow it, including its playbook routing.`,
     `Every delegation brief starts with: Read ${worker} before anything else.`,
     "Delegate with the pstack_spawn tool, not the native subagent tool, so the role's model and permissions apply.",

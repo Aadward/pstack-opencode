@@ -75,7 +75,13 @@ export function spawnAgentId(role: SpawnInput["role"]): string {
 
 export function briefWithContract(root: string, brief: string): string {
   const worker = path.join(root, "poteto-mode", "worker.md");
-  return `Read ${worker} before anything else.\n\n${brief.trim()}`;
+  const harness = path.join(root, "pstack-harness", "SKILL.md");
+  return [
+    `Read ${worker} before anything else.`,
+    `The OpenCode binding is at ${harness}; read it once before your first delegated step.`,
+    "",
+    brief.trim(),
+  ].join("\n");
 }
 
 /** Last assistant text in a session, used for the blocking spawn path. */

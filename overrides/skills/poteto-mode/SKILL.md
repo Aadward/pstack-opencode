@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Installed skills live at `../<name>/SKILL.md` from this file, so put this file's absolute path in every delegation prompt.
 
-Harness binding: read the **pstack-harness** skill once per session, before the first delegated step. It maps every primitive named below onto this harness's tools and models. Where the two disagree, `pstack-harness` wins.
+Harness binding: read [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) once per session, before the first delegated step. It maps every primitive named below onto OpenCode's tools and models. Where the two disagree, that file wins.
 
 ## Non-negotiables
 
@@ -83,7 +83,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Delegation
 
-**Pick the role, then read its model from `pstack-harness`.** The adapter names the role, the tool, and how to pass a model on that harness. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), and the panel seats.
+**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool; the validated route table for this session is at the end of your `pstack-mode` instructions. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), and the panel seats.
 
 **Defaults, before any configuration exists:**
 
