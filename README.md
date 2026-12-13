@@ -25,9 +25,10 @@ or select the **pstack-mode** agent and type normally, or mention `@pstack` in a
 
 ## What you get
 
-- **63 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, the `pstack-harness` OpenCode binding, and the vendored `deslop` skill. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
+- **65 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, the `pstack-harness` OpenCode binding, and the vendored `deslop`, `control-ui`, and `control-cli` skills. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
 - **`pstack-harness` binding**: the one page `poteto-mode` reads before delegating. It maps `Task`, `readonly`, `AskQuestion`, the todolist, `/loop`, and the model rule onto `pstack_spawn`, the six role agents, `question`, and the OpenCode tools, so a run does not have to improvise the mapping.
 - **`deslop`**: the `cursor-team-kit` skill that strips AI slop from the branch diff before commit, carried verbatim (MIT). `poteto-mode` runs it before review.
+- **`control-ui` / `control-cli`**: the `cursor-team-kit` harness skills for driving a browser or terminal locally, carried verbatim (MIT). They reuse the project's Playwright/Cypress/tmux tooling instead of adding dependencies.
 - **7 agents**: `pstack-mode` (primary) plus `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore` (denies edit and shell), `pstack-reviewer` (cannot spawn), and `pstack-comment` (the comment-sicko persona for `no-comments`).
 - **`pstack_spawn` tool**: delegate to a role with an optional per-call model. OpenCode normally picks a model per agent, not per call; this restores the Cursor behaviour. Omit `model` to use the role's configured route, then the parent session model.
 - **Optional `/pstack-setup`**: one JSON file assigns a model per role. Unset roles inherit. Nothing breaks if you never run it.
@@ -69,7 +70,7 @@ PSTACK_DEBUG=1 opencode run --standalone --archived "Reply with exactly: OK"
 Expected, in the logs:
 
 ```
-[pstack] loaded 63 skills, 7 agents, 2 commands, 1 tool, 1 guard
+[pstack] loaded 65 skills, 7 agents, 2 commands, 1 tool, 1 guard
 [pstack] models: none, every role inherits
 ```
 
