@@ -27,6 +27,8 @@ Read this file once per session, before the first delegated step.
 | `/loop` (Cursor's wake mechanism) | None built in. For a single wait, poll with a shell predicate. For hours, drive it from outside: `opencode run "<prompt>"` on a cron or a shell loop. |
 | Cursor Automations, Bugbot, cloud-agent dashboard | **skip**. Bugbot comments are ordinary PR review threads; triage them with `gh`. |
 
+A path written as `~/.cursor/...` or `.cursor/...` in a skill means the matching OpenCode path (`~/.config/opencode/...` or `.opencode/...`). Path-based reads see the upstream text, so apply this mapping yourself.
+
 ## Roles
 
 | role | agent id | replaces |
@@ -52,6 +54,7 @@ Read this file once per session, before the first delegated step.
 - A route is `provider/model` or `provider/model#variant`. `inherit-parent` and `auto` mean omit the model.
 - An invalid route fails loudly. Do not retry it; fall back to the role default, then the parent, and say so.
 - `/pstack-setup` writes the one file, `~/.config/opencode/pstack.models.json` (`$XDG_CONFIG_HOME/opencode/...`). Nothing else is required.
+- A Cursor slug (`claude-*`, `gemini-*`, `cursor-*`) in a skill means the role's route from the validated table for this session. Never pass a Cursor slug; if the role is unset, inherit the parent model.
 
 ## Verification
 

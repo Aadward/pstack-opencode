@@ -81,7 +81,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 **No is an acceptable answer.** Asked whether to do something, invited to add scope, or shown an approach, reply with your real judgment. Decline, push back, or say "this doesn't earn its place" when true. A recommendation is a judgment, not a validation. Agreement is not the default, candor over sycophancy.
 
-## Delegation
+## Subagents
 
 **Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool; the validated route table for this session is at the end of your `pstack-mode` instructions. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), the panel seats, and the `comment` pass for `no-comments`.
 
