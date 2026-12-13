@@ -16,6 +16,7 @@ Read this file once per session, before the first delegated step.
 |---|---|
 | `Task` (spawn a subagent) | `pstack_spawn({ role, brief, model?, directory?, background? })`. It creates the child on the matching `pstack-<role>` agent and returns its report. Prefer it over the native `subagent` tool so the role's model and permissions apply. |
 | `subagent_type: "poteto-agent"` | The role's `pstack-<role>` agent. The plugin prepends the `worker.md` contract to every brief. |
+| `subagent_type: "comment-sicko"` | `role: "comment"`. The child runs the upstream comment-sicko persona and reports findings; it does not get the `worker.md` contract and never edits application code. |
 | `readonly: true` | `role: "explore"`. It denies `edit` and `shell`; check `git status` afterwards. |
 | `run_in_background: true` | `background: true`, which returns the session id. The default is `false`, which blocks and returns the report. |
 | `environment: "cloud"` | Pass `directory` with a real worktree path, or create one with `git worktree add`. There is no hosted VM. |
@@ -35,6 +36,7 @@ Read this file once per session, before the first delegated step.
 | `worker` | `pstack-worker` | swarm workers, and every verifier |
 | `explore` | `pstack-explore` | `readonly: true` reads; denies edit and shell |
 | `reviewer` | `pstack-reviewer` | arena / interrogate seats; the native `subagent` action is denied |
+| `comment` | `pstack-comment` | `no-comments` comment deletion pass; fixed persona, no `worker.md` |
 
 ## Delegation
 

@@ -1,7 +1,8 @@
 import path from "node:path";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Plugin } from "@opencode/plugin";
-import { entrySkillBody, loadSkills } from "./skills.ts";
+import { entrySkillBody, loadSkills, splitFrontmatter } from "./skills.ts";
 import { assess } from "./guard.ts";
 import { runPstackCommand, runSetupCommand } from "./command.ts";
 import { Report, describeDuplicates, type Duplicate } from "./doctor.ts";
@@ -26,7 +27,8 @@ import {
 } from "./spawn.ts";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const SKILLS_ROOT = path.resolve(HERE, "..", "skills");
+const PACKAGE_ROOT = path.resolve(HERE, "..");
+const SKILLS_ROOT = path.join(PACKAGE_ROOT, "skills");
 const SETUP_SKILL = path.join(SKILLS_ROOT, "setup-pstack", "SKILL.md");
 
 const ENTRY_ID = "pstack";
@@ -100,9 +102,16 @@ const ROLES = [
       { action: "subagent", resource: "*", effect: "deny" },
     ],
   },
+  {
+    id: "pstack-comment",
+    mode: "subagent",
+    description:
+      "pstack comment-sicko role: deletes comments and workaround code in the caller's scope, and reports what it kept and why.",
+    permissions: [{ action: "*", resource: "*", effect: "allow" }],
+  },
 ] as const;
 
-const AGENT_ROLE_IDS = new Set(["code", "judge", "worker", "explore", "reviewer"]);
+const AGENT_ROLE_IDS = new Set(["code", "judge", "worker", "explore", "reviewer", "comment"]);
 
 function roleOf(agentId: string): AgentRole | undefined {
   const role = agentId.replace(/^pstack-/, "");
@@ -152,13 +161,23 @@ function modeInstructions(root: string, models: ModelsConfig): string {
     `The pstack skill tree is at ${root}.`,
     `The OpenCode binding is at ${path.join(root, "pstack-harness", "SKILL.md")}; read it once before the first delegated step.`,
     `Before the first non-trivial action in this session, read ${mode} in full and follow it, including its playbook routing.`,
-    `Every delegation brief starts with: Read ${worker} before anything else.`,
+    `Every non-comment delegation brief starts with: Read ${worker} before anything else.`,
     "Delegate with the pstack_spawn tool, not the native subagent tool, so the role's model and permissions apply.",
     "Proceed on reversible work and present the result. Pause only for a deploy, deleted data, a force-push to a shared branch, or a message to someone outside the run.",
     "Do not ask the user to configure anything. The stack is installed and active.",
     "",
     renderModels(models),
   ].join("\n");
+}
+
+/** The one role whose instructions are a fixed persona rather than the router prompt. */
+async function commentPersona(): Promise<string> {
+  try {
+    const raw = await readFile(path.join(PACKAGE_ROOT, "agents", "comment-sicko.md"), "utf8");
+    return splitFrontmatter(raw).body.trim();
+  } catch {
+    return "You are comment-sicko. Delete comments and flag workaround code in the caller's scope. Report only; never edit application code.";
+  }
 }
 
 export default Plugin.define({
@@ -169,6 +188,7 @@ export default Plugin.define({
     const admin = new Report();
     const skills = await loadSkills(SKILLS_ROOT);
     const models = await readModels(ctx);
+    const commentPrompt = await commentPersona();
     const registrations: Array<{ dispose(): Promise<void> }> = [];
 
     for (const issue of models.issues) admin.add(`models: ${issue}`);
@@ -229,6 +249,8 @@ export default Plugin.define({
             agent.permissions = role.permissions.map((rule) => ({ ...rule }));
             if (role.id === "pstack-mode") {
               agent.instructions = modeInstructions(SKILLS_ROOT, models);
+            } else if (role.id === "pstack-comment") {
+              agent.instructions = commentPrompt;
             }
             if (models.present) {
               if (route) agent.model = route as never;
@@ -310,7 +332,7 @@ export default Plugin.define({
 
             await ctx.session.prompt({
               sessionID: child.id,
-              text: briefWithContract(SKILLS_ROOT, input.brief),
+              text: briefWithContract(SKILLS_ROOT, input.role, input.brief),
             });
 
             if (input.background) {

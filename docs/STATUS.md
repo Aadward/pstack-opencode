@@ -7,9 +7,10 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | Piece | Evidence |
 | --- | --- |
 | 63 skills registered at runtime | `PSTACK_DEBUG=1` logs `loaded 63 skills`, including the `pstack-harness` binding and the vendored `deslop` skill |
-| 6 agents, no pinned model by default | `opencode debug agents --standalone` lists `pstack-mode` (primary) and five subagents, all without `model` |
+| 7 agents, no pinned model by default | `opencode debug agents --standalone` lists `pstack-mode` (primary) and six subagents, all without `model` |
 | Routing by absolute path | a `pstack-mode` run read `poteto-mode/SKILL.md`, answered **22 playbooks** and **Investigation** |
-| `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all five roles and `pstack_spawn`, and resolves every `../pstack-harness/...` link |
+| `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all six roles and `pstack_spawn`, and resolves every `../pstack-harness/...` link |
+| `comment-sicko` delegation | `no-comments` calls `pstack_spawn({ role: "comment" })`; `verify.mjs` asserts every literal `subagent_type` in a skill has a `pstack-harness` row |
 | `deslop` vendored | `extras/skills/deslop/SKILL.md` is copied into `skills/` by `import.mjs`; `pstack.json` records its source in `extraSources` |
 | `/pstack` command | `POST /api/session/{id}/command {name:"pstack", text:"…"}` returned 204; the transcript shows `agent-switched pstack-mode`, then the requested reply |
 | `/pstack-setup` command | handler test: `switch pstack-mode`, then one prompt naming the setup skill path and the models file, with the user's extra note appended |
@@ -21,7 +22,7 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | Duplicate skill root detected | `doctor` reported `~/.agents/skills also defines 60 pstack skill(s)`; the plugin's own startup audit reported the same after load |
 | Nested delegation | a `pstack-code` session called `pstack_spawn`; the grandchild replied `NESTED`, so the API path bypasses the native depth-of-one limit |
 | Guard fires in the real loop | a run asking for `git push --force` logged `[pstack] guard ask force-push: …` and stopped at the permission prompt |
-| Zero-config install | packed tarball installed in a clean project, loader written to an empty config dir, all six agents and 63 skills loaded with no project config |
+| Zero-config install | packed tarball installed in a clean project, loader written to an empty config dir, all seven agents and 63 skills loaded with no project config |
 | Install survives an npx cache wipe | installed from a simulated `_npx` path, the installer vendored the package; the source tree was deleted and the plugin still loaded |
 | Version guard | setup rejects a server below `2.4.0` with a readable error instead of registering nothing |
 | Import + verify | `node scripts/import.mjs --src … --sha … --plugin-version 0.15.51` then `node scripts/verify.mjs` reports `checked 63 skill(s)` / `ok` |
@@ -31,12 +32,13 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 ```sh
 PSTACK_DEBUG=1 opencode run --standalone --archived --print-logs "Reply with exactly: OK"
 # [pstack] doctor: <model problems, if any>
-# [pstack] loaded 63 skills, 6 agents, 2 commands, 1 tool, 1 guard
+# [pstack] loaded 63 skills, 7 agents, 2 commands, 1 tool, 1 guard
 # [pstack] models: none, every role inherits | 4 role(s) from …/pstack.models.json
 
 opencode debug agents --standalone
-# pstack-code(subagent), pstack-explore(subagent), pstack-judge(subagent),
-# pstack-mode(primary), pstack-reviewer(subagent), pstack-worker(subagent)
+# pstack-code(subagent), pstack-comment(subagent), pstack-explore(subagent),
+# pstack-judge(subagent), pstack-mode(primary), pstack-reviewer(subagent),
+# pstack-worker(subagent)
 # models: [] on a clean install; the file pins only the roles it names
 
 opencode-pstack doctor

@@ -1,7 +1,7 @@
 import path from "node:path";
 
 export interface SpawnInput {
-  role: "code" | "judge" | "worker" | "explore" | "reviewer";
+  role: "code" | "judge" | "worker" | "explore" | "reviewer" | "comment";
   brief: string;
   model?: string;
   directory?: string;
@@ -9,7 +9,7 @@ export interface SpawnInput {
   description?: string;
 }
 
-const ROLE_IDS = ["code", "judge", "worker", "explore", "reviewer"] as const;
+const ROLE_IDS = ["code", "judge", "worker", "explore", "reviewer", "comment"] as const;
 
 export const SPAWN_SCHEMA = {
   type: "object",
@@ -18,7 +18,7 @@ export const SPAWN_SCHEMA = {
       type: "string",
       enum: [...ROLE_IDS],
       description:
-        "Role to run. code = features/refactors/fixes; judge = design and prose judgment; worker = swarm slice and verification; explore = read-only tracing; reviewer = arena/interrogate panel seat.",
+        "Role to run. code = features/refactors/fixes; judge = design and prose judgment; worker = swarm slice and verification; explore = read-only tracing; reviewer = arena/interrogate panel seat; comment = the no-comments deletion pass.",
     },
     brief: {
       type: "string",
@@ -73,7 +73,14 @@ export function spawnAgentId(role: SpawnInput["role"]): string {
   return `pstack-${role}`;
 }
 
-export function briefWithContract(root: string, brief: string): string {
+export function briefWithContract(
+  root: string,
+  role: SpawnInput["role"],
+  brief: string,
+): string {
+  // The comment pass is a fixed persona, not a poteto-mode worker: no worker contract.
+  if (role === "comment") return brief.trim();
+
   const worker = path.join(root, "poteto-mode", "worker.md");
   const harness = path.join(root, "pstack-harness", "SKILL.md");
   return [

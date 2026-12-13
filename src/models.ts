@@ -25,7 +25,7 @@ export const ROLE_KEYS = [
 ] as const;
 
 export type RoleKey = (typeof ROLE_KEYS)[number];
-export type AgentRole = "code" | "judge" | "worker" | "explore" | "reviewer";
+export type AgentRole = "code" | "judge" | "worker" | "explore" | "reviewer" | "comment";
 
 /** Which single upstream role supplies each agent's default model. */
 export const AGENT_ROLE_KEY: Record<AgentRole, RoleKey | undefined> = {
@@ -34,6 +34,7 @@ export const AGENT_ROLE_KEY: Record<AgentRole, RoleKey | undefined> = {
   worker: "swarm workers",
   explore: undefined,
   reviewer: "interrogate reviewers",
+  comment: undefined,
 };
 
 const ALIASES: Record<string, RoleKey> = {

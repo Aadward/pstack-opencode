@@ -16,6 +16,7 @@
   "files": [
     "src",
     "skills",
+    "agents",
     "bin",
     "pstack.json",
     "README.md",
