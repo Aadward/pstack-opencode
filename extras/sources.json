@@ -1,0 +1,10 @@
+{
+  "deslop": {
+    "repo": "https://github.com/cursor/plugins",
+    "path": "cursor-team-kit/skills/deslop",
+    "commit": "d618077ddf2fa8e8f35e0616b18c8692677a4efb",
+    "version": "1.2.0",
+    "license": "MIT",
+    "author": "Eric Zakariasson"
+  }
+}

@@ -74,7 +74,7 @@
 | 5 | Custom Modes 的"一键钉住"交互 | 属于 Cursor UI 原语 | 能力已由常驻 agent 近似；交互本身不可迁移 |
 | 6 | Cursor transcript 目录格式（`~/.cursor/projects/<slug>/agent-transcripts/`） | 数据格式与路径由 Cursor 拥有 | 不迁移；需要历史时用 OpenCode session API |
 
-**外部依赖（不属于 pstack 本体）：** `/deslop`、`control-ui`、`control-cli` 来自 `cursor-team-kit`。不随包发布；缺失时按 pstack 规矩输出一行 `Skipped on OpenCode: …`，不静默降级。
+**外部依赖（不属于 pstack 本体）：** `/deslop` 已从 `cursor-team-kit` 原样移植到 `extras/skills/deslop`；`control-ui`、`control-cli` 仍来自 `cursor-team-kit`，不随包发布，缺失时按 pstack 规矩输出一行 `Skipped on OpenCode: …`，不静默降级。
 
 ---
 

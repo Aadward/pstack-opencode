@@ -119,6 +119,31 @@ async function walkFiles(dir) {
   return files;
 }
 
+/** Skills that do not exist upstream, kept beside the import so provenance stays explicit. */
+async function applyExtras() {
+  const extras = path.join(ROOT, "extras", "skills");
+  if (!existsSync(extras)) return [];
+
+  const applied = [];
+  for (const entry of await readdir(extras, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    const source = path.join(extras, entry.name);
+    const target = path.join(ROOT, "skills", entry.name);
+    await mkdir(target, { recursive: true });
+    await cp(source, target, { recursive: true });
+    applied.push(entry.name);
+  }
+  return applied;
+}
+
+async function readExtraSources() {
+  try {
+    return JSON.parse(await readFile(path.join(ROOT, "extras", "sources.json"), "utf8"));
+  } catch {
+    return {};
+  }
+}
+
 async function applyOverrides() {
   const overrides = path.join(ROOT, "overrides", "skills");
   if (!existsSync(overrides)) return [];
@@ -151,6 +176,8 @@ async function main() {
     ? path.join(upstream.dir, "skills")
     : upstream.dir;
   await copySkills(sourceSkills, path.join(ROOT, "skills"), dropped);
+  const extras = await applyExtras();
+  const extraSources = await readExtraSources();
   const overridden = await applyOverrides();
 
   let manifest = {};
@@ -158,29 +185,39 @@ async function main() {
     manifest = JSON.parse(await readFile(path.join(upstream.dir, ".cursor-plugin", "plugin.json"), "utf8"));
   } catch {}
 
+  const record = {
+    name: "opencode-pstack",
+    upstream: {
+      repo: "https://github.com/cursor/plugins",
+      path: "pstack",
+      ref,
+      commit: upstream.sha,
+      pluginVersion: pluginVersion ?? manifest.version,
+      license: "MIT",
+      author: "Lauren Tan",
+    },
+    skills: (await readdir(path.join(ROOT, "skills"), { withFileTypes: true })).filter((e) => e.isDirectory()).length,
+    frontmatterKeysDropped: dropped,
+    overridden,
+    extras,
+    extraSources,
+    excluded: [...SKIP],
+  };
+
+  // A re-import that changes nothing must not dirty pstack.json with a new timestamp.
+  const manifestPath = path.join(ROOT, "pstack.json");
+  let importedAt = new Date().toISOString();
+  try {
+    const previous = JSON.parse(await readFile(manifestPath, "utf8"));
+    const { importedAt: previousImportedAt, ...previousRest } = previous;
+    if (previousImportedAt && JSON.stringify(previousRest) === JSON.stringify(record)) {
+      importedAt = previousImportedAt;
+    }
+  } catch {}
+
   await writeFile(
-    path.join(ROOT, "pstack.json"),
-    JSON.stringify(
-      {
-        name: "opencode-pstack",
-        upstream: {
-          repo: "https://github.com/cursor/plugins",
-          path: "pstack",
-          ref,
-          commit: upstream.sha,
-          pluginVersion: pluginVersion ?? manifest.version,
-          license: "MIT",
-          author: "Lauren Tan",
-        },
-        importedAt: new Date().toISOString(),
-        skills: (await readdir(path.join(ROOT, "skills"), { withFileTypes: true })).filter((e) => e.isDirectory()).length,
-        frontmatterKeysDropped: dropped,
-        overridden,
-        excluded: [...SKIP],
-      },
-      null,
-      2,
-    ) + "\n",
+    manifestPath,
+    JSON.stringify({ name: record.name, upstream: record.upstream, importedAt, ...record }, null, 2) + "\n",
   );
 
   console.log(`imported ${upstream.sha.slice(0, 7)} -> ${path.join(ROOT, "skills")}`);
