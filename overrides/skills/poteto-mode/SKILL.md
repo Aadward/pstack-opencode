@@ -21,7 +21,7 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
-- Before review → **no-comments**. If a `/deslop` skill is installed, run it before commit; if not, skip it in one line.
+- Before commit → **deslop** over the diff. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → the project's control skill (`control-ui`, `control-cli`, or a generated `verify-<app>`) when one is installed. Say so in one line when none is.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not the harness's built-in PR watcher. Landing a green stack → the **Shipping** playbook.

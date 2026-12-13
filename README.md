@@ -25,8 +25,9 @@ or select the **pstack-mode** agent and type normally, or mention `@pstack` in a
 
 ## What you get
 
-- **62 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, and the `pstack-harness` OpenCode binding. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
+- **63 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, the `pstack-harness` OpenCode binding, and the vendored `deslop` skill. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
 - **`pstack-harness` binding**: the one page `poteto-mode` reads before delegating. It maps `Task`, `readonly`, `AskQuestion`, the todolist, `/loop`, and the model rule onto `pstack_spawn`, the five role agents, `question`, and the OpenCode tools, so a run does not have to improvise the mapping.
+- **`deslop`**: the `cursor-team-kit` skill that strips AI slop from the branch diff before commit, carried verbatim (MIT). `poteto-mode` runs it before review.
 - **6 agents**: `pstack-mode` (primary) plus `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore` (denies edit and shell), `pstack-reviewer` (cannot spawn).
 - **`pstack_spawn` tool**: delegate to a role with an optional per-call model. OpenCode normally picks a model per agent, not per call; this restores the Cursor behaviour. Omit `model` to use the role's configured route, then the parent session model.
 - **Optional `/pstack-setup`**: one JSON file assigns a model per role. Unset roles inherit. Nothing breaks if you never run it.
@@ -68,7 +69,7 @@ PSTACK_DEBUG=1 opencode run --standalone --archived "Reply with exactly: OK"
 Expected, in the logs:
 
 ```
-[pstack] loaded 62 skills, 6 agents, 2 commands, 1 tool, 1 guard
+[pstack] loaded 63 skills, 6 agents, 2 commands, 1 tool, 1 guard
 [pstack] models: none, every role inherits
 ```
 
@@ -120,7 +121,7 @@ If pstack is also installed from an older skill-only port (for example `~/.agent
 - **Cloud agents / Project workers**: use `git worktree` and local parallel sessions.
 - **Custom Modes' one-keystroke pinning**: `pstack-mode` keeps the rules in context, but switching agents is a heavier action than Option/Alt+Enter.
 
-Everything else is upstream text, unedited. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
+Upstream text is carried verbatim except the files listed under `overridden` in `pstack.json`, plus the non-pstack skills under `extras/`. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
 
 ## Maintainers
 
@@ -130,7 +131,7 @@ node scripts/verify.mjs              # contract + routing check
 node bin/init.mjs                    # reinstall the loader
 ```
 
-`pstack.json` records the upstream commit, plugin version, dropped Cursor-only frontmatter keys, and the files that carry hand edits. Never hand-edit `skills/`; put the edit in `overrides/skills/` so the next import keeps it.
+`pstack.json` records the upstream commit, plugin version, dropped Cursor-only frontmatter keys, the files that carry hand edits (`overridden`), and skills from other plugins (`extras`, with `extraSources`). Never hand-edit `skills/`: put an edit to an upstream file in `overrides/skills/`, and a non-pstack skill in `extras/skills/`, so the next import keeps both.
 
 ## License
 
