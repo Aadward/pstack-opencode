@@ -1,0 +1,29 @@
+name: Epic
+description: 长期需求域，不直接开工
+title: "[Epic] "
+labels: ["type: epic"]
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景
+      description: 这块需求解决什么问题，来自哪份文档或哪个决定。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围
+      description: 包含什么，不包含什么。
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: 成功指标
+      description: 怎么判断这块需求完成了。
+  - type: textarea
+    id: links
+    attributes:
+      label: 关联
+      description: 相关 issue、ADR、切片。

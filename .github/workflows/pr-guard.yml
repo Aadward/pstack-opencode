@@ -1,0 +1,19 @@
+name: pr-guard
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  pr-guard:
+    runs-on: ubuntu-latest
+    steps:
+      # Runs from the PR head so a brand-new repository can bootstrap the
+      # guard. With branch protection enabled, switch to the base sha.
+      - uses: actions/checkout@v4
+      - name: Check PR metadata
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+        run: bash scripts/check-pr.sh
