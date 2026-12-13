@@ -1,0 +1,31 @@
+name: Task
+description: 一个 PR 规模的工作单元
+title: "[Task] "
+labels: ["type: task"]
+body:
+  - type: textarea
+    id: background
+    attributes:
+      label: 背景
+      description: 为什么做，关联哪个切片或 issue。
+    validations:
+      required: true
+  - type: textarea
+    id: scope
+    attributes:
+      label: 范围
+      description: 改哪些文件或模块，不改什么。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收
+      description: 可观察结果和证明命令。
+    validations:
+      required: true
+  - type: textarea
+    id: deferred
+    attributes:
+      label: 明确不做
+      description: 本 issue 不覆盖的内容。

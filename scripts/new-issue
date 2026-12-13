@@ -1,0 +1,116 @@
+#!/usr/bin/env bash
+# Create an issue with the sections this repository expects.
+#
+#   bash scripts/new-issue task "Add category CRUD" --label area:mdm
+#   bash scripts/new-issue slice "主数据 CRUD" --milestone "切片 1 主数据"
+#   bash scripts/new-issue task "..." --body-file body.md
+set -euo pipefail
+
+usage() {
+	echo "usage: $0 <epic|slice|task|bug|decision|research> <title> [--body-file PATH] [--label LABEL]... [--milestone NAME]" >&2
+	exit 2
+}
+
+TYPE="${1:-}"
+TITLE="${2:-}"
+case "$TYPE" in
+	epic | slice | task | bug | decision | research) ;;
+	*) usage ;;
+esac
+[ -n "$TITLE" ] || usage
+shift 2
+
+BODY_FILE=""
+MILESTONE=""
+LABELS=("type: $TYPE")
+
+while [ "$#" -gt 0 ]; do
+	case "$1" in
+		--body-file)
+			BODY_FILE="${2:-}"
+			shift 2
+			;;
+		--label)
+			LABELS+=("${2:-}")
+			shift 2
+			;;
+		--milestone)
+			MILESTONE="${2:-}"
+			shift 2
+			;;
+		*)
+			usage
+			;;
+	esac
+done
+
+TMP=""
+cleanup() {
+	[ -z "$TMP" ] || rm -f "$TMP"
+}
+trap cleanup EXIT
+
+if [ -z "$BODY_FILE" ]; then
+	TMP="$(mktemp)"
+	case "$TYPE" in
+		epic)
+			cat >"$TMP" <<'MD'
+## 背景
+
+## 范围
+
+## 成功指标
+
+## 关联
+MD
+			;;
+		slice)
+			cat >"$TMP" <<'MD'
+## 目标
+
+## 验收表
+
+| 编号 | 可观察结果 | 证明 | 证据 |
+|---|---|---|---|
+| S?-01 |  |  |  |
+
+## 依赖
+
+## 明确不做
+
+## 证据
+MD
+			;;
+		task | decision | research)
+			cat >"$TMP" <<'MD'
+## 背景
+
+## 范围
+
+## 验收
+
+## 明确不做
+MD
+			;;
+		bug)
+			cat >"$TMP" <<'MD'
+## 复现步骤
+
+## 期望
+
+## 实际
+
+## 证据
+MD
+			;;
+	esac
+	BODY_FILE="$TMP"
+fi
+
+ARGS=(issue create --title "$TITLE" --body-file "$BODY_FILE")
+for label in "${LABELS[@]}"; do
+	[ -n "$label" ] && ARGS+=(--label "$label")
+done
+[ -z "$MILESTONE" ] || ARGS+=(--milestone "$MILESTONE")
+
+gh "${ARGS[@]}"

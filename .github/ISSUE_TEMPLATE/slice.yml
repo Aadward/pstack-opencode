@@ -1,0 +1,36 @@
+name: Slice
+description: 一个可验收的交付切片
+title: "[Slice] "
+labels: ["type: slice"]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: 目标
+      description: 这个切片交付什么可观察的结果。
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 验收表
+      description: 每行一个可观察结果，带证明命令和证据路径。
+      value: |
+        | 编号 | 可观察结果 | 证明 | 证据 |
+        |---|---|---|---|
+        | S?-01 |  |  |  |
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 依赖
+      description: 前置切片、ADR 或外部决定。
+  - type: textarea
+    id: deferred
+    attributes:
+      label: 明确不做
+      description: 本切片不覆盖的内容，写到下一张表。
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 证据
+      description: CI run、artifact 路径或手工验收记录。

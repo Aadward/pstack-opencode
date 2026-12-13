@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Local guard. Blocks direct pushes to main and runs the repository's fast gate.
+#
+# Enable once per clone:
+#   git config core.hooksPath .githooks
+#
+# The runtime acceptance suite belongs in CI, not here.
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+blocked=0
+
+while read -r _local_ref _local_sha remote_ref _remote_sha; do
+	case "$remote_ref" in
+		refs/heads/main)
+			echo "pre-push: direct push to main is blocked." >&2
+			echo "pre-push: create a branch from an issue and open a PR." >&2
+			blocked=1
+			;;
+	esac
+done
+
+if [ "$blocked" -ne 0 ]; then
+	exit 1
+fi
+
+if [ -f "$ROOT/scripts/verify.sh" ]; then
+	if grep -q -- '--fast' "$ROOT/scripts/verify.sh"; then
+		bash "$ROOT/scripts/verify.sh" --fast
+	else
+		bash "$ROOT/scripts/verify.sh"
+	fi
+else
+	echo "pre-push: no scripts/verify.sh, skipping the fast gate"
+fi
