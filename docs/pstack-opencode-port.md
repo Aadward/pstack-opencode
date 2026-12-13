@@ -89,7 +89,7 @@ pstack 不是软件，是一套**纯提示词与角色编排**：60 个 `SKILL.m
 | 23 | statechart 渲染（TLA+/Lean） | 外部工具链，照跑 | **原生** |
 | 24 | 版本/分发（双 manifest） | npm 插件 `package.json`；skill catalog `index.json` + `version` | **映射** |
 | 25 | 文档/CI 漂移检查 | 脚本原样；OpenCode 侧加 `verify`（见 §6） | **原生** |
-| 26 | 依赖 `cursor-team-kit` 的 `/deslop`、`control-ui`、`control-cli` | `/deslop` 已原样移植到 `extras/skills/deslop`；`control-ui`、`control-cli` 仍不随 pstack 分发，缺省时按规则输出一行 skip | **部分移植** |
+| 26 | 依赖 `cursor-team-kit` 的 `/deslop`、`control-ui`、`control-cli` | 三个技能已原样移植到 `extras/skills/`，随包发布 | **原生** |
 
 ### 必须承认的三处结构性损失
 
@@ -196,4 +196,4 @@ pstack-opencode/
 - **MCP 阻塞**：一个起不来的 MCP server 会让 `opencode run` 无限等待；用项目级 `policies` 的 `mcp.use` deny 隔离。
 - **嵌套深度 1**：写在 brief 里的"再派一个 agent"会失败，别把它当承诺。
 - **常驻提示词成本**：`pstack-mode` 把路由全文塞进每次请求；长会话要配合 `Guard the Context Window` 原则主动压缩。
-- **外部依赖**：`/deslop` 已随包（`extras/skills/deslop`）；`control-ui`、`control-cli` 来自另一个插件，缺失时按 pstack 规矩输出一行 skip，不要静默降级。
+- **外部依赖**：`cursor-team-kit` 的 `/deslop`、`control-ui`、`control-cli` 已随包（`extras/skills/`），不再有 skip 分支。
