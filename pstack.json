@@ -9,7 +9,7 @@
     "license": "MIT",
     "author": "Lauren Tan"
   },
-  "importedAt": "2026-12-13T03:12:42.637Z",
+  "importedAt": "2026-12-13T03:17:29.188Z",
   "skills": 63,
   "frontmatterKeysDropped": {
     "poteto-mode\\SKILL.md": [
@@ -21,6 +21,7 @@
     ]
   },
   "overridden": [
+    "skills\\no-comments\\SKILL.md",
     "skills\\poteto-help\\SKILL.md",
     "skills\\poteto-mode\\playbooks\\autopilot-full.md",
     "skills\\poteto-mode\\playbooks\\opening-a-pr.md",

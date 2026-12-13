@@ -103,7 +103,7 @@ async function checkHarness(root) {
 
   const body = await readFile(file, "utf8");
   if (!body.includes("pstack_spawn")) errors.push("pstack-harness: does not name pstack_spawn");
-  for (const role of ["code", "judge", "worker", "explore", "reviewer"]) {
+  for (const role of ["code", "judge", "worker", "explore", "reviewer", "comment"]) {
     if (!body.includes(`pstack-${role}`)) {
       errors.push(`pstack-harness: does not name pstack-${role}`);
     }
@@ -136,11 +136,53 @@ async function checkHarness(root) {
   }
 }
 
+/**
+ * Every literal `subagent_type: "x"` in a skill must have a row in the binding.
+ * This is the check that would have caught the missing comment-sicko agent.
+ */
+async function checkSubagentReferences(root) {
+  const harness = await readFile(path.join(root, "pstack-harness", "SKILL.md"), "utf8");
+  const seen = new Set();
+
+  async function walk(dir) {
+    for (const entry of await readdir(dir, { withFileTypes: true })) {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        await walk(full);
+        continue;
+      }
+      if (!entry.name.endsWith(".md")) continue;
+      const text = await readFile(full, "utf8");
+      for (const match of text.matchAll(/subagent_type:\s*"([^"]+)"/g)) {
+        seen.add(match[1]);
+        if (!harness.includes(`subagent_type: "${match[1]}"`)) {
+          errors.push(
+            `${path.relative(root, full)}: subagent_type "${match[1]}" has no pstack-harness mapping`,
+          );
+        }
+      }
+    }
+  }
+
+  await walk(root);
+  if (seen.size) {
+    console.log(`subagents: ${[...seen].sort().join(", ")} mapped in pstack-harness`);
+  }
+}
+
 async function checkAgents() {
   const file = path.join(ROOT, "src", "index.ts");
   const source = await readFile(file, "utf8");
   const ids = new Set([...source.matchAll(/id:\s*"(pstack-[a-z]+)"/g)].map((match) => match[1]));
-  const expected = ["pstack-code", "pstack-explore", "pstack-judge", "pstack-mode", "pstack-reviewer", "pstack-worker"];
+  const expected = [
+    "pstack-code",
+    "pstack-comment",
+    "pstack-explore",
+    "pstack-judge",
+    "pstack-mode",
+    "pstack-reviewer",
+    "pstack-worker",
+  ];
   for (const id of expected) if (!ids.has(id)) errors.push(`agents: ${id} not registered in src/index.ts`);
   for (const id of ids) if (!expected.includes(id)) warnings.push(`agents: unexpected role ${id}`);
 }
@@ -180,6 +222,7 @@ async function main() {
   const dirs = await checkSkills(root);
   await checkRouting(root);
   await checkHarness(root);
+  await checkSubagentReferences(root);
   await checkAgents();
 
   console.log(`checked ${dirs.length} skill(s) in ${root}`);

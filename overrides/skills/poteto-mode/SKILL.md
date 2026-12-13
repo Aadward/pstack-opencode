@@ -83,7 +83,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Delegation
 
-**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool; the validated route table for this session is at the end of your `pstack-mode` instructions. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), and the panel seats.
+**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool; the validated route table for this session is at the end of your `pstack-mode` instructions. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), the panel seats, and the `comment` pass for `no-comments`.
 
 **Defaults, before any configuration exists:**
 
