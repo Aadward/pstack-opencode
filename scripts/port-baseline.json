@@ -1,0 +1,137 @@
+{
+  "skills/arena/SKILL.md": {
+    "background": 1,
+    "home": 2,
+    "models-rule": 2,
+    "task-tool": 2,
+    "todolist": 1
+  },
+  "skills/automate-me/SKILL.md": {
+    "ask-question": 3,
+    "create-skill": 7,
+    "home": 3,
+    "project-skills": 2,
+    "proper-noun": 2,
+    "transcripts": 1
+  },
+  "skills/create-verification-skill/SKILL.md": {
+    "project-skills": 3
+  },
+  "skills/figure-it-out/SKILL.md": {
+    "todolist": 2
+  },
+  "skills/how/SKILL.md": {
+    "subagent-flags": 1,
+    "task-tool": 1
+  },
+  "skills/interrogate/SKILL.md": {
+    "task-tool": 1
+  },
+  "skills/maintain-verification-skill/SKILL.md": {
+    "project-skills": 1
+  },
+  "skills/make-bot-ui/SKILL.md": {
+    "automations": 5
+  },
+  "skills/poteto-help/SKILL.md": {
+    "automations": 1,
+    "bugbot": 1,
+    "cloud-agent": 2,
+    "create-skill": 1,
+    "custom-mode": 5,
+    "home": 1,
+    "host-docs": 1,
+    "loop": 3,
+    "manifest": 2,
+    "models-rule": 1,
+    "proper-noun": 7,
+    "todolist": 1
+  },
+  "skills/poteto-help/references/prompting.md": {
+    "loop": 1
+  },
+  "skills/poteto-help/references/recipes.md": {
+    "loop": 1
+  },
+  "skills/poteto-mode/SKILL.md": {
+    "todolist": 1
+  },
+  "skills/poteto-mode/playbooks/authoring-a-skill.md": {
+    "create-skill": 1,
+    "proper-noun": 1
+  },
+  "skills/poteto-mode/playbooks/autonomous-run.md": {
+    "ask-question": 1,
+    "loop": 1,
+    "proper-noun": 1
+  },
+  "skills/poteto-mode/playbooks/autopilot-full.md": {
+    "cloud-agent": 1,
+    "loop": 1,
+    "proper-noun": 1
+  },
+  "skills/poteto-mode/playbooks/babysit.md": {
+    "bugbot": 1
+  },
+  "skills/poteto-mode/playbooks/bug-fix.md": {
+    "loop": 1,
+    "proper-noun": 1
+  },
+  "skills/poteto-mode/playbooks/eval.md": {
+    "home": 1,
+    "transcripts": 1
+  },
+  "skills/poteto-mode/playbooks/session-pickup.md": {
+    "home": 1,
+    "transcripts": 1
+  },
+  "skills/poteto-mode/playbooks/shipping.md": {
+    "loop": 1
+  },
+  "skills/poteto-mode/playbooks/visual-parity.md": {
+    "loop": 1
+  },
+  "skills/poteto-mode/playbooks/worktree-cleanup.md": {
+    "proper-noun": 1
+  },
+  "skills/poteto-mode/references/bugbot-triage.md": {
+    "bugbot": 11
+  },
+  "skills/poteto-mode/scripts/worktree-audit.sh": {
+    "home": 1,
+    "transcripts": 2
+  },
+  "skills/pstack-harness/SKILL.md": {
+    "ask-question": 1,
+    "automations": 2,
+    "background": 1,
+    "bugbot": 2,
+    "custom-mode": 1,
+    "home": 1,
+    "loop": 1,
+    "proper-noun": 7,
+    "subagent-flags": 3,
+    "task-tool": 2,
+    "todolist": 1
+  },
+  "skills/recall/SKILL.md": {
+    "home": 1,
+    "transcripts": 1
+  },
+  "skills/reflect/SKILL.md": {
+    "home": 1,
+    "project-skills": 1
+  },
+  "skills/show-me-your-work/SKILL.md": {
+    "home": 1,
+    "transcripts": 1
+  },
+  "skills/swarm/SKILL.md": {
+    "background": 1,
+    "home": 1,
+    "models-rule": 1,
+    "subagent-flags": 2,
+    "task-tool": 2,
+    "todolist": 1
+  }
+}

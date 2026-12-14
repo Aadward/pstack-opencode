@@ -8,6 +8,7 @@ import { readdir, readFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { readBaseline, scan, selftest, splitKey } from "./port-lint.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/;
@@ -212,6 +213,47 @@ async function checkModels() {
   if (!setup.includes("pstack.models.json")) errors.push("models: setup-pstack does not name pstack.models.json");
 }
 
+/**
+ * The port must only shrink. `port-baseline.json` names every remaining Cursor
+ * dependency, so nothing can be missed by accident: an occurrence leaves the
+ * tree only when someone deletes its baseline entry in the same commit, and a
+ * new one fails immediately. Both directions are errors; a stale baseline is a
+ * lie about the tree, and the selftest proves the scanner can still fail.
+ */
+async function checkPort() {
+  const caught = await selftest();
+  const current = await scan();
+  const baseline = await readBaseline();
+
+  const files = new Set();
+  let total = 0;
+  for (const [key, count] of current) {
+    files.add(splitKey(key)[0]);
+    total += count;
+  }
+
+  for (const [key, count] of current) {
+    const [file, token] = splitKey(key);
+    const expected = baseline.get(key) ?? 0;
+    if (count > expected) {
+      errors.push(
+        `port: ${file}: "${token}" appears ${count}x, baseline ${expected} — new Cursor wording; rewrite it instead of raising the baseline`,
+      );
+    }
+  }
+  for (const [key, count] of baseline) {
+    const [file, token] = splitKey(key);
+    const found = current.get(key) ?? 0;
+    if (found < count) {
+      errors.push(
+        `port: ${file}: baseline says "${token}" ${count}x but found ${found} — lower scripts/port-baseline.json in the same commit`,
+      );
+    }
+  }
+
+  console.log(`port: ${total} occurrence(s) in ${files.size} file(s), baseline ${baseline.size} entr(ies); selftest caught ${caught}`);
+}
+
 async function main() {
   const root = path.resolve(arg("--root") ?? path.join(ROOT, "skills"));
   if (!existsSync(root)) {
@@ -224,6 +266,8 @@ async function main() {
   await checkHarness(root);
   await checkSubagentReferences(root);
   await checkAgents();
+  await checkModels();
+  await checkPort();
 
   console.log(`checked ${dirs.length} skill(s) in ${root}`);
   for (const warning of warnings) console.log(`warning: ${warning}`);
