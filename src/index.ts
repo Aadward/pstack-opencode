@@ -3,6 +3,7 @@ import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Plugin } from "@opencode/plugin";
 import { entrySkillBody, loadSkills, splitFrontmatter } from "./skills.ts";
+import { TRANSCRIPT_SCHEMA, renderSessions, renderTranscript, type TranscriptInput } from "./transcript.ts";
 import { assess } from "./guard.ts";
 import { runPstackCommand, runSetupCommand } from "./command.ts";
 import { Report, describeDuplicates, type Duplicate } from "./doctor.ts";
@@ -359,6 +360,34 @@ export default Plugin.define({
     );
 
     registrations.push(
+      await ctx.tool.transform((editor) => {
+        editor.add({
+          name: "pstack_transcript",
+          description:
+            "Read a session's chat history. Defaults to this session; pass session_id for a child or a prior run. Use list to see the sessions this server knows about. Covers what Cursor's agent-transcripts files served.",
+          input: TRANSCRIPT_SCHEMA,
+          options: { codemode: false },
+          execute: async (raw, context) => {
+            const input = raw as TranscriptInput;
+            if (input.list) {
+              const listed = await ctx.session.list();
+              const rows = (Array.isArray(listed) ? listed : (listed as { data?: unknown }).data) ?? [];
+              return { content: renderSessions(rows as Array<Record<string, unknown>>) };
+            }
+            const sessionID = input.session_id ?? context.sessionID;
+            const messages = await ctx.session.context({ sessionID });
+            return {
+              content: renderTranscript(messages as never, sessionID, {
+                last: input.last,
+                chars: input.chars,
+              }),
+            };
+          },
+        });
+      }),
+    );
+
+    registrations.push(
       await ctx.permission.hook("evaluate", (event) => {
         if (process.env.PSTACK_DEBUG) {
           console.error(
@@ -406,7 +435,7 @@ export default Plugin.define({
 
     if (process.env.PSTACK_DEBUG) {
       console.error(
-        `[pstack] loaded ${skills.length} skills, ${ROLES.length} agents, 2 commands, 1 tool, 1 guard from ${SKILLS_ROOT}`,
+        `[pstack] loaded ${skills.length} skills, ${ROLES.length} agents, 2 commands, 2 tools, 1 guard from ${SKILLS_ROOT}`,
       );
       console.error(
         `[pstack] models: ${
