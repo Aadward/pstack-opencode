@@ -363,7 +363,7 @@ export default Plugin.define({
         editor.add({
           name: "pstack_transcript",
           description:
-            "Read a session's chat history. Defaults to this session; pass session_id for a child or a prior run. Use list to see the sessions this server knows about. Covers what Cursor's agent-transcripts files served.",
+            "Read a session's chat history. Defaults to this session; pass session_id for a child or a prior run. Use list to see the sessions this server knows about.",
           input: TRANSCRIPT_SCHEMA,
           options: { codemode: false },
           execute: async (raw, context) => {
