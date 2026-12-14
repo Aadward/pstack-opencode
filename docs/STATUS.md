@@ -1,6 +1,6 @@
 # Status
 
-Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pstack` 0.1.0.
+Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pstack` 0.2.0.
 
 ## What works
 
@@ -11,14 +11,14 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | Routing by absolute path | a `pstack-mode` run read `poteto-mode/SKILL.md`, answered **22 playbooks** and **Investigation** |
 | `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all six roles and `pstack_spawn`, and resolves every `../pstack-harness/...` link |
 | `comment-sicko` delegation | `no-comments` calls `pstack_spawn({ role: "comment" })`; `verify.mjs` asserts every literal `subagent_type` in a skill has a `pstack-harness` row |
-| `deslop` vendored | `extras/skills/deslop/SKILL.md` is copied into `skills/` by `import.mjs`; `pstack.json` records its source in `extraSources` |
-| `control-ui` / `control-cli` vendored | both `extras/skills/*/SKILL.md` files are copied by `import.mjs`; `poteto-mode`, `shipping`, and `autopilot-full` call them without any install caveat |
+| `deslop` vendored | `extras/skills/deslop/SKILL.md`; `pstack.json` records its source in `extraSources` |
+| `control-ui` / `control-cli` vendored | both live under `extras/skills/`; `poteto-mode`, `shipping`, and `autopilot-full` call them without any install caveat |
 | `/pstack` command | `POST /api/session/{id}/command {name:"pstack", text:"…"}` returned 204; the transcript shows `agent-switched pstack-mode`, then the requested reply |
 | `/pstack-setup` command | handler test: `switch pstack-mode`, then one prompt naming the setup skill path and the models file, with the user's extra note appended |
 | `pstack_spawn` | a run called it with `role: explore`, the child replied `READY`, the parent returned that report |
 | Per-role models from a file | with a temp `pstack.models.json`, `debug agents` showed `pstack-code` and `pstack-reviewer` on `opencode-go/deepseek-v4.1-flash`; unset roles stayed `null` (inherit) |
 | Invalid model route is loud | startup log: `[pstack] doctor: models: bug-fix: "opencode-go/not-a-real-model" is not a route this session offers; the role inherits instead` |
-| Model table reaches the router | `pstack-mode` instructions end with the validated role table and a line telling the model to ignore Cursor slugs |
+| Model table reaches the router | `pstack-mode` instructions end with the validated role table, naming the routes this session actually offers |
 | `opencode-pstack doctor` | checks package (65/22), the `pstack-harness` file, loader target, vendored drift, competing skill roots, agent files, model routes against `opencode models`, OpenCode >= 2.4.0; `ok` / `warn` / `fail` lines, non-zero on failure |
 | Duplicate skill root detected | `doctor` reported `~/.agents/skills also defines 60 pstack skill(s)`; the plugin's own startup audit reported the same after load |
 | Nested delegation | a `pstack-code` session called `pstack_spawn`; the grandchild replied `NESTED`, so the API path bypasses the native depth-of-one limit |
@@ -26,7 +26,8 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | Zero-config install | packed tarball installed in a clean project, loader written to an empty config dir, all seven agents and 65 skills loaded with no project config |
 | Install survives an npx cache wipe | installed from a simulated `_npx` path, the installer vendored the package; the source tree was deleted and the plugin still loaded |
 | Version guard | setup rejects a server below `2.4.0` with a readable error instead of registering nothing |
-| Import + verify | `node scripts/import.mjs --src … --sha … --plugin-version 0.15.51` then `node scripts/verify.mjs` reports `checked 65 skill(s)` / `ok` |
+| Port gate | `node scripts/verify.mjs` reports `port: 0 occurrence(s)`, runs `port-lint --selftest` first, and exits non-zero if Cursor wording returns |
+| `pstack_transcript` | reads this session, a child by id, or the session list; the six transcript skills call it instead of parsing jsonl |
 
 ## Verified commands
 

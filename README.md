@@ -122,17 +122,18 @@ If pstack is also installed from an older skill-only port (for example `~/.agent
 - **Cloud agents / Project workers**: use `git worktree` and local parallel sessions.
 - **Custom Modes' one-keystroke pinning**: `pstack-mode` keeps the rules in context, but switching agents is a heavier action than Option/Alt+Enter.
 
-Upstream text is carried verbatim except the files listed under `overridden` in `pstack.json`, plus the non-pstack skills under `extras/`. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
+The skill text is this repository's own. It started as a copy of upstream pstack and was then ported line by line to OpenCode, so it no longer matches upstream byte for byte; `pstack.json` records which commit it started from. The non-pstack skills under `extras/` are carried verbatim from `cursor-team-kit`. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
 
 ## Maintainers
 
 ```sh
-node scripts/import.mjs --ref main   # re-import upstream, re-apply overrides
-node scripts/verify.mjs              # contract + routing check
+node scripts/verify.mjs              # contract, routing, and port checks
 node bin/init.mjs                    # reinstall the loader
 ```
 
-`pstack.json` records the upstream commit, plugin version, dropped Cursor-only frontmatter keys, the files that carry hand edits (`overridden`), and skills from other plugins (`extras`, with `extraSources`). Never hand-edit `skills/`: put an edit to an upstream file in `overrides/skills/`, and a non-pstack skill in `extras/skills/`, so the next import keeps both.
+`skills/` is the source of truth: edit it directly. `scripts/port-lint.mjs` fails the build if Cursor-specific wording comes back, so a change that reintroduces a Cursor mechanism needs the port, not a raised threshold. `pstack.json` records the upstream commit this fork started from, the plugin version, and the skills from other plugins (`extras`, with `extraSources`).
+
+Syncing upstream is a manual port, not a script: read the diff between the recorded commit and the new one, and apply what you want by hand.
 
 ## License
 

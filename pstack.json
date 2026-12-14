@@ -3,34 +3,14 @@
   "upstream": {
     "repo": "https://github.com/cursor/plugins",
     "path": "pstack",
-    "ref": "main",
     "commit": "d618077ddf2fa8e8f35e0616b18c8692677a4efb",
     "pluginVersion": "0.15.51",
     "license": "MIT",
     "author": "Lauren Tan"
   },
-  "importedAt": "2026-12-13T03:20:00.657Z",
+  "sync": "forked",
+  "syncNote": "skills/ is this repository's source of truth and no longer matches upstream. Syncing is a manual port: diff the commit above against the new one and apply what you want by hand. There is no import script and no override layer, on purpose.",
   "skills": 65,
-  "frontmatterKeysDropped": {
-    "poteto-mode\\SKILL.md": [
-      "icon",
-      "color"
-    ],
-    "typescript-best-practices\\SKILL.md": [
-      "paths"
-    ]
-  },
-  "overridden": [
-    "skills\\no-comments\\SKILL.md",
-    "skills\\poteto-help\\SKILL.md",
-    "skills\\poteto-mode\\playbooks\\autopilot-full.md",
-    "skills\\poteto-mode\\playbooks\\opening-a-pr.md",
-    "skills\\poteto-mode\\playbooks\\shipping.md",
-    "skills\\poteto-mode\\SKILL.md",
-    "skills\\pstack\\SKILL.md",
-    "skills\\pstack-harness\\SKILL.md",
-    "skills\\setup-pstack\\SKILL.md"
-  ],
   "extras": [
     "control-cli",
     "control-ui",
@@ -61,8 +41,5 @@
       "license": "MIT",
       "author": "Eric Zakariasson"
     }
-  },
-  "excluded": [
-    "statechart\\scripts\\test"
-  ]
+  }
 }
