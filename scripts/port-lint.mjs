@@ -46,6 +46,8 @@ export const TOKENS = [
   { id: "custom-mode", pattern: /Custom Modes?\b/, note: "the standing pstack-mode agent" },
   { id: "manifest", pattern: /\.cursor-plugin|\/add-plugin\b|plugin install/, note: "this package's install" },
   { id: "host-docs", pattern: /cursor\.com\//, note: "drop the link, or point at docs.opencode.ai" },
+  { id: "dot-cursor", pattern: /\.cursor\//, note: ".opencode/ (any Cursor directory, not just rules and skills)" },
+  { id: "slug", pattern: /\b(?:claude|gemini|gpt|fable|cursor)-[a-z0-9][a-z0-9.-]*\b/i, note: "a Cursor model slug; use the role's route" },
   { id: "home", pattern: /~\/\.cursor/, note: "~/.config/opencode" },
   { id: "proper-noun", pattern: /\bCursor(?:'s)?\b/, note: "rewrite the sentence; the net for anything the tokens above miss" },
 ];
@@ -59,6 +61,9 @@ export const ALLOWED = [
   { token: "loop", glob: "skills/statechart/scripts/**", reason: "`loop-check.ts` is a filename, not Cursor's /loop" },
   { token: "models-rule", glob: "skills/no-prose/SKILL.md", reason: "enumerates other tools' config files it may be asked to audit" },
   { token: "project-skills", glob: "skills/no-prose/SKILL.md", reason: "enumerates other tools' config files it may be asked to audit" },
+  { token: "dot-cursor", glob: "skills/no-prose/SKILL.md", reason: "enumerates other tools' config files it may be asked to audit" },
+  { token: "slug", glob: "skills/poteto-mode/scripts/package.json", reason: "npm name of a vendored tool; renaming invalidates its lockfile and the bootstrap install key" },
+  { token: "slug", glob: "skills/statechart/scripts/package.json", reason: "npm name of a vendored tool; renaming invalidates its lockfile and the bootstrap install key" },
 ];
 
 function allowed(file, token) {

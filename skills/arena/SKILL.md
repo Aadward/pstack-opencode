@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # Arena
 
-Open a todolist with one entry per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify) before launching anything.
+Keep the checklist in the reply, one line per phase (Frame, Fan out, Cross-judge, Pick, Graft, Verify), before launching anything.
 
 ## Phase A: Frame
 
