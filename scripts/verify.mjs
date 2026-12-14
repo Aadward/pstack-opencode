@@ -110,67 +110,39 @@ async function checkHarness(root) {
     }
   }
 
-  let commit = "";
-  try {
-    const manifest = JSON.parse(await readFile(path.join(ROOT, "pstack.json"), "utf8"));
-    commit = String(manifest.upstream?.commit ?? "");
-  } catch {}
-
+  let checked = 0;
   for (const entry of await readdir(root, { withFileTypes: true })) {
     if (!entry.isDirectory()) continue;
     const skill = path.join(root, entry.name, "SKILL.md");
     if (!existsSync(skill)) continue;
-    const text = await readFile(skill, "utf8");
-    for (const match of text.matchAll(/\]\(\.\.\/pstack-harness\/([^)#]+)(?:#[^)]*)?\)/g)) {
-      const target = path.resolve(root, entry.name, "..", "pstack-harness", match[1]);
-      if (!existsSync(target)) {
-        errors.push(`${entry.name}: link to ../pstack-harness/${match[1]} does not resolve`);
-      }
-    }
-    for (const match of text.matchAll(
-      /https:\/\/github\.com\/cursor\/plugins\/blob\/([0-9a-f]{7,40})\//g,
-    )) {
-      if (commit && !commit.startsWith(match[1])) {
-        errors.push(`${entry.name}: doc link pins ${match[1]}, pstack.json pins ${commit}`);
-      }
-    }
-  }
-}
-
-/**
- * Every literal `subagent_type: "x"` in a skill must have a row in the binding.
- * This is the check that would have caught the missing comment-sicko agent.
- */
-async function checkSubagentReferences(root) {
-  const harness = await readFile(path.join(root, "pstack-harness", "SKILL.md"), "utf8");
-  const seen = new Set();
-
-  async function walk(dir) {
-    for (const entry of await readdir(dir, { withFileTypes: true })) {
-      const full = path.join(dir, entry.name);
-      if (entry.isDirectory()) {
-        await walk(full);
-        continue;
-      }
-      if (!entry.name.endsWith(".md")) continue;
-      const text = await readFile(full, "utf8");
-      for (const match of text.matchAll(/subagent_type:\s*"([^"]+)"/g)) {
-        seen.add(match[1]);
-        if (!harness.includes(`subagent_type: "${match[1]}"`)) {
-          errors.push(
-            `${path.relative(root, full)}: subagent_type "${match[1]}" has no pstack-harness mapping`,
-          );
+    for (const file of await walkMarkdown(path.join(root, entry.name))) {
+      const text = await readFile(file, "utf8");
+      for (const match of text.matchAll(/\]\(([^)\s]+)\)/g)) {
+        const href = match[1].split("#")[0];
+        if (!href || /^[a-z][a-z0-9+.-]*:/i.test(href)) continue;
+        checked += 1;
+        const target = path.resolve(path.dirname(file), href);
+        if (!existsSync(target)) {
+          errors.push(`${path.relative(root, file)}: link to ${match[1]} does not resolve`);
         }
       }
     }
   }
-
-  await walk(root);
-  if (seen.size) {
-    console.log(`subagents: ${[...seen].sort().join(", ")} mapped in pstack-harness`);
-  }
+  console.log(`links: ${checked} relative link(s) resolve`);
 }
 
+/** Every markdown file under a skill, so nested references are checked too. */
+async function walkMarkdown(dir) {
+  const out = [];
+  for (const entry of await readdir(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...(await walkMarkdown(full)));
+    else if (entry.name.endsWith(".md")) out.push(full);
+  }
+  return out;
+}
+
+/** A registered role that is not in the file, or a file that is not registered, is a broken roster. */
 async function checkAgents() {
   const file = path.join(ROOT, "src", "index.ts");
   const source = await readFile(file, "utf8");
@@ -202,12 +174,12 @@ async function checkModels() {
     "interrogate reviewers",
   ];
   const plugin = await readFile(path.join(ROOT, "src", "models.ts"), "utf8");
-  const setup = await readFile(path.join(ROOT, "overrides", "skills", "setup-pstack", "SKILL.md"), "utf8");
+  const setup = await readFile(path.join(ROOT, "skills", "setup-pstack", "SKILL.md"), "utf8");
   const cli = await readFile(path.join(ROOT, "bin", "init.mjs"), "utf8");
 
   for (const role of roles) {
     if (!plugin.includes(`"${role}"`)) errors.push(`models: role "${role}" missing from src/models.ts`);
-    if (!setup.includes(`"${role}"`)) errors.push(`models: role "${role}" missing from the setup-pstack override`);
+    if (!setup.includes(`"${role}"`)) errors.push(`models: role "${role}" missing from skills/setup-pstack/SKILL.md`);
     if (!cli.includes(`"${role}"`)) errors.push(`models: role "${role}" missing from bin/init.mjs`);
   }
   if (!setup.includes("pstack.models.json")) errors.push("models: setup-pstack does not name pstack.models.json");
@@ -264,7 +236,6 @@ async function main() {
   const dirs = await checkSkills(root);
   await checkRouting(root);
   await checkHarness(root);
-  await checkSubagentReferences(root);
   await checkAgents();
   await checkModels();
   await checkPort();

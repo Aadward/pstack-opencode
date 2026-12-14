@@ -8,7 +8,6 @@ import { assess } from "./guard.ts";
 import { runPstackCommand, runSetupCommand } from "./command.ts";
 import { Report, describeDuplicates, type Duplicate } from "./doctor.ts";
 import {
-  adaptContent,
   agentModel,
   loadModels,
   modelsPath,
@@ -213,7 +212,7 @@ export default Plugin.define({
               ? "Run pstack: route any non-trivial coding task to a playbook, delegate to role subagents, and verify the result."
               : skill.description,
             path: skill.path,
-            content: isEntry ? entrySkillBody(SKILLS_ROOT) : adaptContent(skill.content, models.path),
+            content: isEntry ? entrySkillBody(SKILLS_ROOT) : skill.content,
             autoinvoke: skill.autoinvoke,
           };
 

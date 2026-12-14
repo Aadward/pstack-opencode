@@ -3,8 +3,8 @@
  * to write and the plugin has a single place to read. Nothing here is required: with
  * no file, every role inherits the session model.
  *
- * The keys are upstream's role names, because that is the table users already know
- * from Cursor's `pstack-models.mdc`. Short keys (`code`, `judge`, …) are accepted too.
+ * The keys are pstack's role names, the same nine lines `/pstack-setup` writes.
+ * Short keys (`code`, `judge`, …) are accepted too.
  */
 
 import { existsSync } from "node:fs";
@@ -252,7 +252,7 @@ export function spawnModel(config: ModelsConfig, role: AgentRole): Route | undef
 /** A short table the router can copy from, instead of reading the file each turn. */
 export function renderModels(config: ModelsConfig): string {
   if (!config.present) {
-    return "No model file is installed, so every role inherits the session model. Cursor slugs named in any skill do not exist here: ignore them and inherit.";
+    return "No model file is installed, so every role inherits the session model. Omit `model` when you delegate.";
   }
 
   const lines = ROLE_KEYS.map((key) => {
@@ -264,18 +264,6 @@ export function renderModels(config: ModelsConfig): string {
     `Model routes come from ${config.path}${config.budget ? ` (budget: ${config.budget})` : ""}:`,
     ...lines,
     "`inherit-parent` means omit the model. Pass the matching route as `model` when you delegate.",
-    "Cursor slugs such as claude-* and gemini-* do not exist here: ignore any skill's Cursor defaults and use this table.",
+    "A route this table does not name is not available here. Omit `model` to inherit instead.",
   ].join("\n");
-}
-
-/**
- * Upstream text names Cursor paths. The package rewrites them at registration so the
- * shipped skill files stay byte-identical to upstream and a re-import loses nothing.
- */
-export function adaptContent(text: string, modelsFile: string): string {
-  return text
-    .replaceAll("~/.cursor/rules/pstack-models.mdc", modelsFile)
-    .replaceAll("~/.cursor/skills/", "~/.config/opencode/skills/")
-    .replaceAll(".cursor/skills/", ".opencode/skills/")
-    .replaceAll("`.cursor/rules/**`", "`AGENTS.md`");
 }

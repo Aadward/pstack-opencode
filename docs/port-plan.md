@@ -1,3 +1,5 @@
+> 历史文档：这是移植前与移植中的方案记录，其中 `import.mjs`、`overrides/`、逐字导入等做法已被废弃（见 `pstack.json` 的 `sync` 字段）。现行做法以 `README.md` 与 `docs/STATUS.md` 为准。
+
 # pstack → OpenCode 范围清单与实施计划
 
 **路线：** C — 以 npm 插件为主形态重做。

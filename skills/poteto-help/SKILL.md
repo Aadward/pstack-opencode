@@ -39,17 +39,17 @@ When the model file is missing and it matters, ask whether the user wants to pic
 2. Optionally run [`/pstack-setup`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes one file, `~/.config/opencode/pstack.models.json`, which every delegation re-reads. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with `/pstack`, a goal, and a check that can pass or fail.
 
-Installing changes nothing until the user starts a task. The `pstack` entry is the only skill visible to model selection, and the rest load when `pstack-mode` reads them by path or the user names one. The [README](../../README.md) and [guide page 1](https://github.com/cursor/plugins/blob/d618077ddf2fa8e8f35e0616b18c8692677a4efb/pstack/docs/guide/01-setup.md) have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+Installing changes nothing until the user starts a task. The `pstack` entry is the only skill visible to model selection, and the rest load when `pstack-mode` reads them by path or the user names one. The [README](../../README.md) and have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/pstack-setup` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the session's model, which saves tokens when that model is a cheap one. A shorter panel list runs fewer subagents, one for each entry. Save `/pstack` for work that needs rigor.
 
 This is the OpenCode build: one plugin, one skill tree, and the `pstack-mode` agent. It installs in no other harness, and a step that needs a primitive OpenCode lacks is mapped by [`pstack-harness`](../pstack-harness/SKILL.md) or skipped with a one-line note.
 
-The skills use the Agent Skills format, so a project's own skills sit under `.opencode/skills/<name>/SKILL.md` and the user's under `~/.config/opencode/skills/`. Delegation, model choice, and long unattended runs are wired to `pstack_spawn`, the model file, and the `automation` tool, so a copy of the tree elsewhere loses those parts.
+The skills use the Agent Skills format, which OpenCode also reads from a project's `.opencode/skills/<name>/SKILL.md` and the user's `~/.config/opencode/skills/`. Delegation, model choice, and long unattended runs are wired to `pstack_spawn`, the model file, and the `automation` tool, so a copy of the tree elsewhere loses those parts.
 
 ## Start a task with `/pstack`
 
-`/pstack` matches the task to a playbook, keeps the playbook's steps as a list in the reply, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [Guide page 2](https://github.com/cursor/plugins/blob/d618077ddf2fa8e8f35e0616b18c8692677a4efb/pstack/docs/guide/02-poteto-mode.md) has examples.
+`/pstack` matches the task to a playbook, keeps the playbook's steps as a list in the reply, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. has examples.
 
 Whether `pstack-mode` stays on depends on how the user starts it:
 
@@ -130,11 +130,11 @@ Playbooks are step lists inside `pstack-mode`, not skills, so they have no slash
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.
 
-Outside `pstack-mode`, nothing routes a phrase such as "babysit this pr" to the playbook, so start the task with `/pstack`. The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every playbook. [Guide page 6](https://github.com/cursor/plugins/blob/d618077ddf2fa8e8f35e0616b18c8692677a4efb/pstack/docs/guide/06-verify-and-ship.md) covers opening, babysitting, and landing a PR.
+Outside `pstack-mode`, nothing routes a phrase such as "babysit this pr" to the playbook, so start the task with `/pstack`. The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every playbook. covers opening, babysitting, and landing a PR.
 
 pstack has no planning skill of its own. For work that spans phases or stacked PRs, asking `/pstack` for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `architect` settles it in code first.
 
-Principles are one-rule skills that `pstack-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Naming `principle-<name>` still loads one on demand. [Guide page 8](https://github.com/cursor/plugins/blob/d618077ddf2fa8e8f35e0616b18c8692677a4efb/pstack/docs/guide/08-principles.md) lists them.
+Principles are one-rule skills that `pstack-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Naming `principle-<name>` still loads one on demand. lists them.
 
 ## Fix a run that went wrong
 
@@ -146,19 +146,17 @@ Principles are one-rule skills that `pstack-mode` reads and cites in its replies
 | Runs cost more than expected | See the cost paragraph under Get set up. |
 | A skill didn't load on its own | Only the `pstack` entry is visible to model selection. The rest load when `pstack-mode` reads them by path or the user names one, and it doesn't run every skill. |
 | Parallel agents overwrote each other | Give each agent its own worktree, and pass it as `directory`. |
-| An overnight run moved but finished nothing | The `automation` tool needs a check that can pass or fail, not a duration. See [guide page 7](https://github.com/cursor/plugins/blob/d618077ddf2fa8e8f35e0616b18c8692677a4efb/pstack/docs/guide/07-overnight.md). |
+| An overnight run moved but finished nothing | The `automation` tool needs a check that can pass or fail, not a duration. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
-For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. [Guide page 10](https://github.com/cursor/plugins/blob/d618077ddf2fa8e8f35e0616b18c8692677a4efb/pstack/docs/guide/10-recipes-and-pitfalls.md) has more pitfalls and the recipes worth copying.
+For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. has more pitfalls and the recipes worth copying.
 
 ## Make pstack my own
 
 - [`automate-me`](../automate-me/SKILL.md) drafts a personal mode skill from the user's own history, to use alongside `pstack-mode`.
 - [`reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
 - `/pstack write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
-- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
-
-[Guide page 9](https://github.com/cursor/plugins/blob/d618077ddf2fa8e8f35e0616b18c8692677a4efb/pstack/docs/guide/09-make-it-yours.md) covers each of these.
+- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong. covers each of these.
 
 ## Reply
 
