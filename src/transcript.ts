@@ -1,9 +1,8 @@
 /**
  * Reading a session's own history. pstack's `recall`, `reflect`, `eval`,
- * `session-pickup` and `show-me-your-work` all read chat transcripts, which on
- * Cursor meant parsing jsonl files under `~/.cursor/projects/`. Here the history
- * already exists behind `session.context`, so the port is a tool rather than a
- * path: no storage format to guess and no second copy on disk.
+ * `session-pickup` and `show-me-your-work` all read chat transcripts. The
+ * history already exists behind `session.context`, so this is a tool rather than
+ * a path: no storage format to guess and no second copy on disk.
  */
 
 export interface TranscriptInput {
