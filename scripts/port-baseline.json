@@ -1,9 +1,5 @@
 {
   "skills/arena/SKILL.md": {
-    "background": 1,
-    "home": 2,
-    "models-rule": 2,
-    "task-tool": 2,
     "todolist": 1
   },
   "skills/automate-me/SKILL.md": {
@@ -127,11 +123,6 @@
     "transcripts": 1
   },
   "skills/swarm/SKILL.md": {
-    "background": 1,
-    "home": 1,
-    "models-rule": 1,
-    "subagent-flags": 2,
-    "task-tool": 2,
     "todolist": 1
   }
 }
