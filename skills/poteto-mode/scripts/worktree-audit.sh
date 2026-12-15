@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Read-only worktree prune audit. Classifies every git worktree by size, merge
-# state, uncommitted work, remote/PR state, and whether it was edited in the last
-# few days. Emits a table sorted by size with a suggested bucket. Never
-# deletes anything; deletion stays a human-gated step in the playbook.
+# state, uncommitted work, remote/PR state, and whether any file was modified in
+# the last 4 days (RECENT, a conservative file-mtime hint, not chat/pin data).
+# Emits a table sorted by size with a suggested bucket. Never deletes anything;
+# deletion stays a human-gated step in the playbook.
 #
 # Usage: worktree-audit.sh [-b|--base <ref>] [repo-path]
 #   repo-path defaults to the current repo.
@@ -63,6 +64,14 @@ fi
 
 now=$(date +%s)
 
+# `-newermt` is not POSIX; fall back to `-mtime -4` where it is missing or
+# where the relative date is not parsed. Both match mtimes within 4 days.
+if find . -prune -newermt '-4 days' >/dev/null 2>&1; then
+	recent_expr=(-newermt '-4 days')
+else
+	recent_expr=(-mtime -4)
+fi
+
 echo "# base: $base"
 printf "SIZE\tAGE\tMERGED\tDIRTY\tREMOTE\tPR\tRECENT\tBUCKET\tWORKTREE\n"
 
@@ -97,10 +106,11 @@ git worktree list --porcelain | awk '/^worktree /{print $2}' | while read -r wt;
 		'.[] | select(.head==$b) | "#\(.number)/\(.state)"' "$prs" 2>/dev/null | head -1)
 	[ -z "$pr" ] && pr="-"
 
-	# Recent edits, not recent commits: a worktree can be edited for days without
-	# a commit, and that is exactly the case this column protects. `.git` is a
-	# file in a linked worktree, so prune by name rather than by path.
-	touched=$(find "$wt" -name .git -prune -o -type f -newermt '-4 days' -print -quit 2>/dev/null)
+	# Recent file edits (mtime within 4 days), not recent commits or chat use: a
+	# worktree can be edited for days without a commit, and this conservative
+	# hint protects it for verification. `.git` is a file in a linked worktree,
+	# so prune by name rather than by path.
+	touched=$(find "$wt" -name .git -prune -o -type f "${recent_expr[@]}" -print -quit 2>/dev/null)
 	recent=$([ -n "$touched" ] && echo yes || echo -)
 	last=$recent
 
