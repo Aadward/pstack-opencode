@@ -1,0 +1,3 @@
+$ git grep -nP '(?<![\w./:>-])/(architect|arena|bro|correct|create-formal-verification-skill|create-verification-skill|figure-it-out|in-your-own-words|ketchup|ketchup-video|maintain-formal-verification-skill|maintain-verification-skill|no-comments|no-prose|poteto-mode|reframe|setup-pstack|sharpen|show-me-your-work|statechart|swarm|technical-writing|visualize|why|orchestrate)\b' -- 'skills/**/*.md' 'agents/*.md'
+(no matches; exit 1)
+PASS: no unregistered slash-command skill references
