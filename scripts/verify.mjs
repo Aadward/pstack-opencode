@@ -326,6 +326,34 @@ async function checkPotetoAgent() {
   }
 }
 
+/** OpenCode registers only /pstack and /pstack-setup; skills load with @skill-id. */
+async function checkSkillCommands() {
+  const registered = new Set(["pstack", "pstack-setup"]);
+  const roots = [path.join(ROOT, "skills"), path.join(ROOT, "agents")];
+  let allowed = 0;
+  let checked = 0;
+
+  for (const dir of roots) {
+    for (const file of await walkMarkdown(dir)) {
+      const rel = path.relative(ROOT, file).split(path.sep).join("/");
+      const text = await readFile(file, "utf8");
+      for (const match of text.matchAll(/(?<![\w./:>-])\/([a-z][a-z0-9-]*)\b/g)) {
+        const token = match[1];
+        const end = match.index + match[0].length;
+        const prefix = text.slice(Math.max(0, match.index - 16), match.index);
+        if (text[end] === "/" || /\b(?:GET|POST|PUT|PATCH|DELETE|HEAD|OPTIONS)\s+$/.test(prefix)) continue;
+        checked += 1;
+        if (registered.has(token)) {
+          allowed += 1;
+          continue;
+        }
+        errors.push(`${rel}: /${token} is not a registered slash command; use @${token}`);
+      }
+    }
+  }
+  console.log(`commands: ${allowed} registered slash reference(s), ${checked - allowed} invalid`);
+}
+
 /** The role table has three copies of the same truth: the plugin, the CLI, and the setup skill. */
 async function checkModels() {
   const roles = [
@@ -456,6 +484,7 @@ async function main() {
   await checkHelpExamples(root);
   await checkAgents();
   await checkPotetoAgent();
+  await checkSkillCommands();
   await checkModels();
   await checkPlaybookRoutes();
   const pathMentions = await checkModelPaths(root);
