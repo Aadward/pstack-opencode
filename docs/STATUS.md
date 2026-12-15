@@ -6,7 +6,7 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 
 | Piece | Evidence |
 | --- | --- |
-| 62 skills registered at runtime | `PSTACK_DEBUG=1` logs `loaded 62 skills`, including the `pstack` entry and the `pstack-harness` binding |
+| 61 skills registered at runtime | `PSTACK_DEBUG=1` logs `loaded 61 skills`, all hidden from automatic model selection and including the `pstack-harness` binding; `@poteto-mode` loads the mode explicitly |
 | 7 agents, no pinned model by default | `opencode debug agents --standalone` lists `pstack-mode` (primary) and six subagents, all without `model` |
 | Routing by absolute path | a `pstack-mode` run read `poteto-mode/SKILL.md`, answered **22 playbooks** and **Investigation** |
 | `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all six roles and `pstack_spawn`, and resolves every `../pstack-harness/...` link |
@@ -17,11 +17,11 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | Per-role models from a file | with a temp `pstack.models.json`, `debug agents` showed `pstack-code` and `pstack-reviewer` on `opencode-go/deepseek-v4.1-flash`; unset roles stayed `null` (inherit) |
 | Invalid model route is loud | startup log: `[pstack] doctor: models: bug-fix: "opencode-go/not-a-real-model" is not a route this session offers; the role inherits instead` |
 | Model table reaches the router | `pstack-mode` instructions end with the validated role table, naming the routes this session actually offers |
-| `opencode-pstack doctor` | checks package (62/22), the `pstack-harness` file, loader target, vendored drift, competing skill roots, agent files, model routes against `opencode models`, OpenCode >= 2.4.0; `ok` / `warn` / `fail` lines, non-zero on failure |
+| `opencode-pstack doctor` | checks package (61/22), the `pstack-harness` file, loader target, vendored drift, competing skill roots, agent files, model routes against `opencode models`, OpenCode >= 2.4.0; `ok` / `warn` / `fail` lines, non-zero on failure |
 | Duplicate skill root detected | `doctor` reported `~/.agents/skills also defines 60 pstack skill(s)`; the plugin's own startup audit reported the same after load |
 | Nested delegation | a `pstack-code` session called `pstack_spawn`; the grandchild replied `NESTED`, so the API path bypasses the native depth-of-one limit |
 | Guard fires in the real loop | a run asking for `git push --force` logged `[pstack] guard ask force-push: …` and stopped at the permission prompt |
-| Zero-config install | packed tarball installed in a clean project, loader written to an empty config dir, all seven agents and 62 skills loaded with no project config |
+| Zero-config install | packed tarball installed in a clean project, loader written to an empty config dir, all seven agents and 61 skills loaded with no project config |
 | Install survives an npx cache wipe | installed from a simulated `_npx` path, the installer vendored the package; the source tree was deleted and the plugin still loaded |
 | Version guard | setup rejects a server below `2.4.0` with a readable error instead of registering nothing |
 | Port gate | `node scripts/verify.mjs` reports `port: 0 occurrence(s)`, runs `port-lint --selftest` first, and exits non-zero if Cursor wording returns |
@@ -32,7 +32,7 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 ```sh
 PSTACK_DEBUG=1 opencode run --standalone --archived --print-logs "Reply with exactly: OK"
 # [pstack] doctor: <model problems, if any>
-# [pstack] loaded 62 skills, 7 agents, 2 commands, 1 tool, 1 guard
+# [pstack] loaded 61 skills, 7 agents, 2 commands, 2 tools, 1 guard
 # [pstack] models: none, every role inherits | 4 role(s) from …/pstack.models.json
 
 opencode debug agents --standalone
@@ -42,7 +42,7 @@ opencode debug agents --standalone
 # models: [] on a clean install; the file pins only the roles it names
 
 opencode-pstack doctor
-# ok    package: 62 skills, 22 playbooks (pstack 0.15.51 @ d618077)
+# ok    package: 61 skills, 22 playbooks (pstack 0.15.51 @ d618077)
 # ok    loader: … -> …/src/index.ts
 # warn  …/.agents/skills also defines 60 pstack skill(s) (…); OpenCode keeps that copy
 # ok    opencode: 2.4.2

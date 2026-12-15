@@ -10,5 +10,5 @@
   },
   "sync": "forked",
   "syncNote": "skills/ is this repository's source of truth and no longer matches upstream. Syncing is a manual port: diff the commit above against the new one and apply what you want by hand. There is no import script and no override layer, on purpose.",
-  "skills": 62
+  "skills": 61
 }
