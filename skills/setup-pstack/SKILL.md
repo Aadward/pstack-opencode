@@ -9,7 +9,7 @@ pstack works with no model file at all: every role then inherits the session mod
 
 OpenCode takes a model per agent, not per task, so the file is read when `pstack_spawn` creates a child and when the plugin registers the agents. One file, one source of truth.
 
-The `/pstack-setup` command passes you the absolute path. When you were not started that way, the path is `pstack.models.json` inside the OpenCode config directory: `$XDG_CONFIG_HOME/opencode/pstack.models.json`, or `~/.config/opencode/pstack.models.json` when `XDG_CONFIG_HOME` is unset.
+The `/pstack-setup` command passes you the absolute path. When you were not started that way, the path resolves the same way as in [`pstack-harness`](../pstack-harness/SKILL.md#models): `PSTACK_MODELS_FILE` if set, else `$XDG_CONFIG_HOME/opencode/pstack.models.json`, or the default `~/.config/opencode/pstack.models.json` when `XDG_CONFIG_HOME` is unset.
 
 ## Steps
 

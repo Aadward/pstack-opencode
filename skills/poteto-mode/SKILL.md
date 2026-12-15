@@ -84,7 +84,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool. When `model` is omitted, `pstack_spawn` resolves the role's configured route from `~/.config/opencode/pstack.models.json`, then the parent model; in `pstack-mode`, the validated route table at the end of the instructions mirrors that file. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), the panel seats, and the `comment` pass for `no-comments`.
+**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool. When `model` is omitted, `pstack_spawn` resolves the role's configured route from the model file at the path resolved in [`pstack-harness`](../pstack-harness/SKILL.md#models), then the parent model; in `pstack-mode`, the validated route table at the end of the instructions mirrors that file. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), the panel seats, and the `comment` pass for `no-comments`.
 
 **Defaults, before any configuration exists:**
 

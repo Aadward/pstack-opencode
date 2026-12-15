@@ -24,7 +24,7 @@ Infer the need from the message and the conversation. A named situation, such as
 
 Check the state that changes the answer, and mention it only when it does:
 
-- No `~/.config/opencode/pstack.models.json` means `/pstack-setup` hasn't run for this user, so every role inherits the session model.
+- No model file at the path resolved in [`pstack-harness`](../pstack-harness/SKILL.md#models) means `/pstack-setup` hasn't run for this user, so every role inherits the session model.
 - No `verify-*` skill or other app harness in the project means agents have no scripted way to drive the app. Mention [`create-verification-skill`](../create-verification-skill/SKILL.md) when the question is about proving a change works.
 - No formal verification skill in the project means no property is checked past what tests reach. Mention [`create-formal-verification-skill`](../create-formal-verification-skill/SKILL.md) when the question is about a race, an invariant, or another case tests rarely hit. When one exists and the code it covers changed after the commit it records as last in sync, mention [`maintain-formal-verification-skill`](../maintain-formal-verification-skill/SKILL.md) if the question touches that code.
 
@@ -36,7 +36,7 @@ When the model file is missing and it matters, ask whether the user wants to pic
 ## Get set up
 
 1. Install with `opencode plugin add opencode-pstack`, or with `npm i -g opencode-pstack` then `opencode-pstack` for a local checkout or tarball.
-2. Optionally run [`/pstack-setup`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes one file, `~/.config/opencode/pstack.models.json`, which every delegation re-reads. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
+2. Optionally run [`/pstack-setup`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes one file at the path resolved in [`pstack-harness`](../pstack-harness/SKILL.md#models), which every delegation re-reads. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
 3. Start a real task with `@poteto-mode` (or `/pstack` to switch to the `pstack-mode` agent), a goal, and a check that can pass or fail.
 
 Installing changes nothing until the user starts a task. Every skill is hidden from automatic model selection, so mention `@poteto-mode` in a thread to load the mode, or select `pstack-mode` / use `/pstack` to keep its rules on; the rest of the tree loads when `poteto-mode` reads it by path or the user names a skill. The [README](../../README.md) has the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
