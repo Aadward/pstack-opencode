@@ -100,7 +100,7 @@ The default answer is `@poteto-mode` (or `/pstack` in the `pstack-mode` agent), 
 | Turn what a finished task taught into skill edits | [`reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`correct`](../correct/SKILL.md) |
 | Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`no-prose`](../no-prose/SKILL.md) |
-| Build a page or dashboard whose buttons wake a bot through an automation | [`make-bot-ui`](../make-bot-ui/SKILL.md) |
+| Build a page or dashboard whose buttons queue JSON and wake a bot through an OpenCode automation | [`make-bot-ui`](../make-bot-ui/SKILL.md) |
 | Find their way around pstack | `poteto-help` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
