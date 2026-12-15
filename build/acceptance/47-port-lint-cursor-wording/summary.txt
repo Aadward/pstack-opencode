@@ -1,0 +1,34 @@
+# Issue #47 evidence (rebased head 2272c13 on origin/main)
+
+## Negative probe: agent mode / readonly
+Temporary line appended to skills/recall/SKILL.md; node scripts/verify.mjs exit=1
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+commands: 44 registered slash reference(s), 0 invalid
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 2 occurrence(s) in 1 file(s), baseline 0 entr(ies); selftest caught 6
+checked 61 skill(s) in E:\Temp\opencode\pstack-wt\issue-47\skills
+error: port: skills/recall/SKILL.md: "agent-mode" appears 1x, baseline 0 — new Cursor wording; rewrite it instead of raising the baseline
+error: port: skills/recall/SKILL.md: "readonly-prose" appears 1x, baseline 0 — new Cursor wording; rewrite it instead of raising the baseline
+
+## Clean verify
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+commands: 44 registered slash reference(s), 0 invalid
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 6
+checked 61 skill(s) in E:\Temp\opencode\pstack-wt\issue-47\skills
+ok
+---
+0 entr(ies), 0 occurrence(s)
+
+## port-lint selftest
+selftest: ok, caught 6 token(s) in the dirty sample, 0 in the clean one
