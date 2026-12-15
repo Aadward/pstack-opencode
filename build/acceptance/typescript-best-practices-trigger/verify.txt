@@ -1,0 +1,10 @@
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 66 relative link(s) resolve
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 3
+checked 61 skill(s) in E:\Temp\opencode\pstack-wt\issue-45\skills
+ok

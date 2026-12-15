@@ -118,6 +118,45 @@ async function checkRouting(root) {
   console.log(`routing: ${onDisk.size} playbooks on disk, all named in poteto-mode`);
 }
 
+/** OpenCode has no paths frontmatter, so the TS skill needs a path route while all skills stay hidden. */
+async function checkTypescriptTrigger(root) {
+  const skill = path.join(root, "typescript-best-practices", "SKILL.md");
+  const mode = path.join(root, "poteto-mode", "SKILL.md");
+  const harness = path.join(root, "pstack-harness", "SKILL.md");
+  if (!existsSync(skill) || !existsSync(mode) || !existsSync(harness)) return;
+
+  const front = frontmatter(await readFile(skill, "utf8"));
+  if (front.data["disable-model-invocation"] !== "true") {
+    errors.push("typescript-best-practices: disable-model-invocation must stay true");
+  }
+
+  const plugin = await readFile(path.join(ROOT, "src", "index.ts"), "utf8");
+  const autoinvoke = [...plugin.matchAll(/autoinvoke\s*:\s*([^,\n}]+)/g)].map((match) => match[1].trim());
+  if (autoinvoke.length === 0 || autoinvoke.some((value) => value !== "false")) {
+    errors.push(
+      `trigger: src/index.ts must keep autoinvoke false for every skill, found ${autoinvoke.join(", ") || "none"}`,
+    );
+  }
+
+  const route = "../typescript-best-practices/SKILL.md";
+  for (const [name, file] of [
+    ["poteto-mode", mode],
+    ["pstack-harness", harness],
+  ]) {
+    if (!(await readFile(file, "utf8")).includes(route)) {
+      errors.push(`trigger: ${name} does not route to ${route}`);
+    }
+  }
+
+  const harnessBody = await readFile(harness, "utf8");
+  for (const needle of ["no `paths` field", "@typescript-best-practices"]) {
+    if (!harnessBody.includes(needle)) {
+      errors.push(`trigger: pstack-harness does not document ${needle}`);
+    }
+  }
+  console.log("trigger: typescript-best-practices routed by path while all skills stay hidden");
+}
+
 /** The binding is the one file poteto-mode routes to; a missing target is a broken run. */
 async function checkHarness(root) {
   const file = path.join(root, "pstack-harness", "SKILL.md");
@@ -325,6 +364,7 @@ async function main() {
   const dirs = await checkSkills(root);
   await checkSkillRegistration();
   await checkRouting(root);
+  await checkTypescriptTrigger(root);
   await checkHarness(root);
   await checkAutopilotFull();
   await checkAgents();

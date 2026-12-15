@@ -20,6 +20,7 @@ The remaining triggers live only here:
 - Starting any agent, whether a delegated subagent or a background worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from an explicit path, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
+- Reading or editing `.ts` or `.tsx` → read [`../typescript-best-practices/SKILL.md`](../typescript-best-practices/SKILL.md) before the first access and apply its rules.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
 - Before commit → **deslop** over the diff when that skill is available. Before review → **no-comments**.
 - Shipping UI / IDE / CLI → **control-ui** or **control-cli** when available, or a generated `verify-<app>` when the project has one.
@@ -49,7 +50,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 - **Model the Domain.** Writing stateful logic, or code that branches a lot or repeats a shape assumption across files. Encode the domain in a structure (state machine, typed model, table or registry, reducer, boundary, the right collection) instead of scattered conditionals.
 - **Boundary Discipline.** Wiring validation, error handling, or framework adapters. Guards at system boundaries, trust internal types, keep business logic pure.
-- **Type System Discipline.** Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries.
+- **Type System Discipline.** Designing types or a signature in any typed language. Make illegal states unrepresentable, brand primitives, parse external data at boundaries. For `.ts` and `.tsx` work also read [`../typescript-best-practices/SKILL.md`](../typescript-best-practices/SKILL.md).
 - **Make Operations Idempotent.** Designing commands, lifecycle steps, or loops that run amid crashes and retries. Converge to the same end state.
 - **Migrate Callers Then Delete Legacy APIs.** Introducing a new internal API while old callers exist. Migrate and delete in one wave.
 - **Separate Before Serializing Shared State.** Concurrent actors might write the same file, branch, key, or object. Eliminate the sharing first.
