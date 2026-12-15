@@ -1,0 +1,6 @@
+models file: E:\Temp\pstack-bug-fix-MCLx5z\pstack.models.json
+rendered row: - bug-fix: opencode-go/bug-fix-model#high
+delegated model: {"providerID":"opencode-go","id":"bug-fix-model","variant":"high"}
+code default: {"providerID":"opencode-go","id":"feature-model"}
+playbook: passes pstack_spawn({ role: "code", model }) on the bug-fix route
+PASS
