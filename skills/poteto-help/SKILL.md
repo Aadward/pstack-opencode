@@ -100,7 +100,7 @@ The default answer is `@poteto-mode` (or `/pstack` in the `pstack-mode` agent), 
 | Turn what a finished task taught into skill edits | [`reflect`](../reflect/SKILL.md) |
 | Stop agents from repeating the same mistakes in this repo | [`correct`](../correct/SKILL.md) |
 | Audit agent-facing prose, replace enforceable rules with code and checks, and prune the rest by blinded ablation | [`no-prose`](../no-prose/SKILL.md) |
-| Build a page whose buttons wake a Grok Bot over a webhook | [`make-bot-ui`](../make-bot-ui/SKILL.md) |
+| Build a page or dashboard whose buttons wake a bot through an automation | [`make-bot-ui`](../make-bot-ui/SKILL.md) |
 | Find their way around pstack | `poteto-help` |
 
 If a skill directory next to this one is missing from the table, read its frontmatter and route by its description. The `principle-*` directories are covered under principles below.
@@ -150,14 +150,14 @@ Principles are one-rule skills that `poteto-mode` reads and cites in its replies
 | An overnight run moved but finished nothing | The `automation` tool needs a check that can pass or fail, not a duration. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |
 
-For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers. has more pitfalls and the recipes worth copying.
+For a run that drifts, [`references/prompting.md`](references/prompting.md) has one-line steers, and [`references/recipes.md`](references/recipes.md) has prompts worth copying.
 
 ## Make pstack my own
 
 - [`automate-me`](../automate-me/SKILL.md) drafts a personal mode skill from the user's own history, to use alongside `pstack-mode`.
 - [`reflect`](../reflect/SKILL.md) after a session turns its lessons into skill edits the user approves.
 - `/pstack write a skill for <workflow>` runs the authoring playbook. The eval playbook tests a skill change blind.
-- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong. covers each of these.
+- Fix a misbehaving skill in its own PR, not inside the feature work where it went wrong.
 
 ## Reply
 
