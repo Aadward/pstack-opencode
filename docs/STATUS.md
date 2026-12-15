@@ -9,8 +9,9 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | 61 skills registered at runtime | `PSTACK_DEBUG=1` logs `loaded 61 skills`, all hidden from automatic model selection and including the `pstack-harness` binding; `@poteto-mode` loads the mode explicitly |
 | 7 agents, no pinned model by default | `opencode debug agents --standalone` lists `pstack-mode` (primary) and six subagents, all without `model` |
 | Routing by absolute path | a `pstack-mode` run read `poteto-mode/SKILL.md`, answered **22 playbooks** and **Investigation** |
-| `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all six roles and `pstack_spawn`, and resolves every `../pstack-harness/...` link |
-| `comment-sicko` delegation | `no-comments` calls `pstack_spawn({ role: "comment" })`; `verify.mjs` asserts every literal `subagent_type` in a skill has a `pstack-harness` row |
+| `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all six roles and `pstack_spawn`, covers `@poteto-mode` outside `pstack-mode`, model-file resolution, background delegation, the `question` permission, and OpenCode limits, and resolves every relative link under `skills/` |
+| Entry skill removed | `skills/pstack` is absent; every skill registers with `autoinvoke: false`, and `verify.mjs` fails if an entry skill or injection returns |
+| Role permissions enforced | `verify.mjs` asserts every `pstack-*` subagent denies `question`, and `pstack-reviewer` / `pstack-comment` deny `edit`; `pstack.json` skill count must match `skills/` |
 | `/pstack` command | `POST /api/session/{id}/command {name:"pstack", text:"…"}` returned 204; the transcript shows `agent-switched pstack-mode`, then the requested reply |
 | `/pstack-setup` command | handler test: `switch pstack-mode`, then one prompt naming the setup skill path and the models file, with the user's extra note appended |
 | `pstack_spawn` | a run called it with `role: explore`, the child replied `READY`, the parent returned that report |

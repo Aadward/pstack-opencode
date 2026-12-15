@@ -63,7 +63,28 @@ async function checkSkills(root) {
     }
   }
 
+  const manifest = JSON.parse(await readFile(path.join(ROOT, "pstack.json"), "utf8"));
+  if (manifest.skills !== dirs.length) {
+    errors.push(`pstack.json: skills is ${manifest.skills}, but skills/ holds ${dirs.length}`);
+  }
+
   return dirs;
+}
+
+/** Every skill stays hidden from model selection; there is no entry-skill injection. */
+async function checkSkillRegistration() {
+  const source = await readFile(path.join(ROOT, "src", "index.ts"), "utf8");
+  const loader = await readFile(path.join(ROOT, "src", "skills.ts"), "utf8");
+  if (!/autoinvoke:\s*false\b/.test(source)) {
+    errors.push("skills: src/index.ts must register every skill with autoinvoke: false");
+  }
+  for (const match of source.matchAll(/autoinvoke:\s*([^,\n}]+)/g)) {
+    const value = match[1].trim();
+    if (value !== "false") errors.push(`skills: autoinvoke must be false, found "${value}"`);
+  }
+  if (/entrySkillBody|\bENTRY_ID\b/.test(`${source}\n${loader}`)) {
+    errors.push("skills: entry-skill injection must stay removed from src/");
+  }
 }
 
 async function checkRouting(root) {
@@ -111,6 +132,16 @@ async function checkHarness(root) {
     if (!body.includes(`pstack-${role}`)) {
       errors.push(`pstack-harness: does not name pstack-${role}`);
     }
+  }
+  const coverage = [
+    ["@poteto-mode", "the @poteto-mode entry outside pstack-mode"],
+    ["pstack.models.json", "model-file resolution"],
+    ["background: true", "background delegation"],
+    ["question", "the question permission"],
+    ["does not have", "OpenCode tool limitations"],
+  ];
+  for (const [needle, label] of coverage) {
+    if (!body.includes(needle)) errors.push(`pstack-harness: does not cover ${label} (${needle})`);
   }
 
   let checked = 0;
@@ -178,6 +209,23 @@ async function checkAgents() {
   ];
   for (const id of expected) if (!ids.has(id)) errors.push(`agents: ${id} not registered in src/index.ts`);
   for (const id of ids) if (!expected.includes(id)) warnings.push(`agents: unexpected role ${id}`);
+
+  const roleBlock = (id) => {
+    const start = source.indexOf(`id: "${id}"`);
+    const end = start === -1 ? -1 : source.indexOf("\n  },", start);
+    return start === -1 || end === -1 ? "" : source.slice(start, end);
+  };
+  const denies = (block, action) =>
+    [...block.matchAll(/\{\s*action:\s*"([^"]+)",\s*resource:\s*"([^"]+)",\s*effect:\s*"([^"]+)"\s*\}/g)].some(
+      (match) => match[1] === action && match[2] === "*" && match[3] === "deny",
+    );
+  for (const id of expected) {
+    if (id === "pstack-mode") continue;
+    if (!denies(roleBlock(id), "question")) errors.push(`agents: ${id} must deny question`);
+  }
+  for (const id of ["pstack-reviewer", "pstack-comment"]) {
+    if (!denies(roleBlock(id), "edit")) errors.push(`agents: ${id} must deny edit`);
+  }
 }
 
 /** The role table has three copies of the same truth: the plugin, the CLI, and the setup skill. */
@@ -275,6 +323,7 @@ async function main() {
   }
 
   const dirs = await checkSkills(root);
+  await checkSkillRegistration();
   await checkRouting(root);
   await checkHarness(root);
   await checkAutopilotFull();
