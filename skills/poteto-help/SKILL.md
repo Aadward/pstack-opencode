@@ -115,7 +115,7 @@ Close calls:
 
 Not in pstack:
 
-- `control-cli`, `control-ui`, and `deslop` ship with this package.
+- `control-cli`, `control-ui`, and `deslop` are not bundled with this package.
 - Long unattended runs use the `automation` tool: `automation.create` with a cron, an interval, or an event trigger. A project skill is a hand-written `.opencode/skills/<name>/SKILL.md`, and the authoring playbook writes one.
 - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 

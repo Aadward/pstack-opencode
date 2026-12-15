@@ -25,10 +25,8 @@ or select the **pstack-mode** agent and type normally, or mention `@pstack` in a
 
 ## What you get
 
-- **65 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, the `pstack-harness` OpenCode binding, and the vendored `deslop`, `control-ui`, and `control-cli` skills. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
+- **62 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, and the `pstack-harness` OpenCode binding. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
 - **`pstack-harness` binding**: the one page `poteto-mode` reads before delegating. It maps `Task`, `readonly`, `AskQuestion`, the todolist, `/loop`, and the model rule onto `pstack_spawn`, the six role agents, `question`, and the OpenCode tools, so a run does not have to improvise the mapping.
-- **`deslop`**: the `cursor-team-kit` skill that strips AI slop from the branch diff before commit, carried verbatim (MIT). `poteto-mode` runs it before review.
-- **`control-ui` / `control-cli`**: the `cursor-team-kit` harness skills for driving a browser or terminal locally, carried verbatim (MIT). They reuse the project's Playwright/Cypress/tmux tooling instead of adding dependencies.
 - **7 agents**: `pstack-mode` (primary) plus `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore` (denies edit and shell), `pstack-reviewer` (cannot spawn), and `pstack-comment` (the comment-sicko persona for `no-comments`).
 - **`pstack_spawn` tool**: delegate to a role with an optional per-call model. OpenCode normally picks a model per agent, not per call; this restores the Cursor behaviour. Omit `model` to use the role's configured route, then the parent session model.
 - **Optional `/pstack-setup`**: one JSON file assigns a model per role. Unset roles inherit. Nothing breaks if you never run it.
@@ -70,7 +68,7 @@ PSTACK_DEBUG=1 opencode run --standalone --archived "Reply with exactly: OK"
 Expected, in the logs:
 
 ```
-[pstack] loaded 65 skills, 7 agents, 2 commands, 1 tool, 1 guard
+[pstack] loaded 62 skills, 7 agents, 2 commands, 1 tool, 1 guard
 [pstack] models: none, every role inherits
 ```
 
@@ -122,7 +120,7 @@ If pstack is also installed from an older skill-only port (for example `~/.agent
 - **Cloud agents / Project workers**: use `git worktree` and local parallel sessions.
 - **Custom Modes' one-keystroke pinning**: `pstack-mode` keeps the rules in context, but switching agents is a heavier action than Option/Alt+Enter.
 
-The skill text is this repository's own. It started as a copy of upstream pstack and was then ported line by line to OpenCode, so it no longer matches upstream byte for byte; `pstack.json` records which commit it started from. The non-pstack skills under `extras/` are carried verbatim from `cursor-team-kit`. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
+The skill text is this repository's own. It started as a copy of upstream pstack and was then ported line by line to OpenCode, so it no longer matches upstream byte for byte; `pstack.json` records which commit it started from. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
 
 ## Maintainers
 
@@ -131,7 +129,7 @@ node scripts/verify.mjs              # contract, routing, and port checks
 node bin/init.mjs                    # reinstall the loader
 ```
 
-`skills/` is the source of truth: edit it directly. `scripts/port-lint.mjs` fails the build if Cursor-specific wording comes back, so a change that reintroduces a Cursor mechanism needs the port, not a raised threshold. `pstack.json` records the upstream commit this fork started from, the plugin version, and the skills from other plugins (`extras`, with `extraSources`).
+`skills/` is the source of truth: edit it directly. `scripts/port-lint.mjs` fails the build if Cursor-specific wording comes back, so a change that reintroduces a Cursor mechanism needs the port, not a raised threshold. `pstack.json` records the upstream commit this fork started from and the plugin version.
 
 Syncing upstream is a manual port, not a script: read the diff between the recorded commit and the new one, and apply what you want by hand.
 

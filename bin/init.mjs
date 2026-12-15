@@ -246,7 +246,7 @@ async function doctor() {
   if (!existsSync(path.join(PACKAGE_ROOT, "agents", "comment-sicko.md"))) {
     problems.push("package is incomplete: agents/comment-sicko.md is missing");
   }
-  if (shipped.length !== 65) problems.push(`package ships ${shipped.length} skills, expected 65`);
+  if (shipped.length !== 62) problems.push(`package ships ${shipped.length} skills, expected 62`);
   if (playbooks.length !== 22) problems.push(`package ships ${playbooks.length} playbooks, expected 22`);
 
   let upstream = "";
