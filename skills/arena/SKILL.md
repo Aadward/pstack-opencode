@@ -14,7 +14,7 @@ Every candidate gets the same prompt, so the prompt is the contract.
 
 1. State the artifact each candidate is producing.
 2. Derive the rubric, 3-6 concrete gradeable criteria for what success looks like on *this* task. It is the picker's tool in Phase D. Candidates only see the task.
-3. Pick the runners from the `arena runners` entry in the session's role table, the block that ends the `pstack-mode` instructions. Under another agent, read `~/.config/opencode/pstack.models.json` instead; if neither names a runner, every seat inherits the parent model. An `auto` or `inherit-parent` entry means the same. Spawn each seat with `pstack_spawn({ role: "reviewer", model, brief })` and omit `model` when the seat inherits. A route is `provider/model`, and its vendor is the provider before the slash; an optional `#variant` is its reasoning level, so pick the variant for the job. If a route is refused, take the next one `opencode models` lists or drop the seat, keep at least two runners, and say so. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive.
+3. Pick the runners from the `arena runners` entry in the session's role table, the block that ends the `pstack-mode` instructions. Under another agent, read `~/.config/opencode/pstack.models.json` instead; if neither names a runner, every seat inherits the parent model. An `auto` or `inherit-parent` entry means the same. Spawn each seat in Phase B with `pstack_spawn({ role: "code", model, brief })` and omit `model` when the seat inherits. A route is `provider/model`, and its vendor is the provider before the slash; an optional `#variant` is its reasoning level, so pick the variant for the job. If a route is refused, take the next one `opencode models` lists or drop the seat, keep at least two runners, and say so. Spawn more for multiple design directions, and repeat one model when the work is generation-bound, not judgment-sensitive.
 4. Give each candidate its own output location (a git worktree where possible, otherwise `/tmp/arena-<slug>/candidate-<n>/`), per the **separate-before-serializing-shared-state** principle skill.
 
 ## Phase B: Fan out
@@ -25,7 +25,7 @@ If a candidate produces no output, proceed with N-1 and note the dropout.
 
 ## Phase C: Cross-judge
 
-After all Phase B candidates complete, spawn one judge with `role: "reviewer"` from the `arena cross-judge pool` entry in the same role table. The judge reads only; tell it in the brief not to edit. It must not share the parent's provider. If the pool names nothing, or you cannot tell the parent's provider, use any available route from another provider and say that the vendor check did not run. If no route works, skip the judge and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
+After all Phase B candidates complete, spawn one judge with `role: "reviewer"` from the `arena cross-judge pool` entry in the same role table or model file. The judge reads only; tell it in the brief not to edit. It must not share the parent's provider. If the pool names nothing, or you cannot tell the parent's provider, use any available route from another provider and say that the vendor check did not run. If no route works, skip the judge and say so. While you read in Phase D, the judge scores each candidate, by path label, on each rubric criterion and recommends a base.
 
 ## Phase D: Pick a base
 

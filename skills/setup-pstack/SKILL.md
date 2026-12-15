@@ -17,7 +17,7 @@ The `/pstack-setup` command passes you the absolute path. When you were not star
 
 Use what this session can actually run, not a vendor list you remember.
 
-- The `pstack-mode` instructions list the routes the plugin already validated this session.
+- If you are in `pstack-mode`, its instructions list the routes the plugin already validated this session.
 - `opencode models` lists `provider/model` routes.
 - A route is `provider/model` or `provider/model#variant`, for example `opencode-go/deepseek-v4.1-flash`.
 
@@ -41,7 +41,7 @@ Keep only roles in step 5. A role that step 5 does not name was written by an ol
 
 **(c) Show the roles and confirm.** Show every role with its model, marking any route that was not in the detected set as needing a choice. Then ask whether to accept as-is or change specific roles, offering the detected routes at or below the top effort plus `inherit-parent` and `auto`.
 
-For a panel role the value is an array, and `pstack_spawn` runs one child per entry, alias entries included, so the array length sets the count. `arena cross-judge pool` is also an array, but arena runs one judge: it tries only entries from a vendor other than the parent's, in order, so order it by preference. `inherit-parent` or `auto` never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
+For a panel role the value is an array; the arena, interrogate, and other panel skills spawn one child per entry, alias entries included, passing that entry as `model`, so the array length sets the count. `arena cross-judge pool` is also an array, but arena runs one judge: it tries only entries from a vendor other than the parent's, in order, so order it by preference. `inherit-parent` or `auto` never judges. `swarm workers` is the default model for every worker unless a race or comparison assigns another model per arm.
 
 ### 4. Validate
 

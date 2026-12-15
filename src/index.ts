@@ -2,7 +2,7 @@ import path from "node:path";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { Plugin } from "@opencode/plugin";
-import { entrySkillBody, loadSkills, splitFrontmatter } from "./skills.ts";
+import { loadSkills, splitFrontmatter } from "./skills.ts";
 import { TRANSCRIPT_SCHEMA, renderSessions, renderTranscript, type TranscriptInput } from "./transcript.ts";
 import { assess } from "./guard.ts";
 import { runPstackCommand, runSetupCommand } from "./command.ts";
@@ -31,7 +31,6 @@ const PACKAGE_ROOT = path.resolve(HERE, "..");
 const SKILLS_ROOT = path.join(PACKAGE_ROOT, "skills");
 const SETUP_SKILL = path.join(SKILLS_ROOT, "setup-pstack", "SKILL.md");
 
-const ENTRY_ID = "pstack";
 const MIN_VERSION: [number, number, number] = [2, 4, 0];
 
 /** A readable failure beats a plugin that silently registers nothing. */
@@ -65,21 +64,30 @@ const ROLES = [
     mode: "subagent",
     description:
       "pstack code role: implements features, refactors, bug fixes, perf work and hillclimbs. Reads the playbook it is given and stops at the stated bar.",
-    permissions: [{ action: "*", resource: "*", effect: "allow" }],
+    permissions: [
+      { action: "*", resource: "*", effect: "allow" },
+      { action: "question", resource: "*", effect: "deny" },
+    ],
   },
   {
     id: "pstack-judge",
     mode: "subagent",
     description:
       "pstack judgment and prose role: reviews designs, writes reviewer-facing prose, and settles calls that need taste rather than measurement.",
-    permissions: [{ action: "*", resource: "*", effect: "allow" }],
+    permissions: [
+      { action: "*", resource: "*", effect: "allow" },
+      { action: "question", resource: "*", effect: "deny" },
+    ],
   },
   {
     id: "pstack-worker",
     mode: "subagent",
     description:
       "pstack worker role: swarm slice worker and the default verifier. Proves a claim by running it, never by asserting it.",
-    permissions: [{ action: "*", resource: "*", effect: "allow" }],
+    permissions: [
+      { action: "*", resource: "*", effect: "allow" },
+      { action: "question", resource: "*", effect: "deny" },
+    ],
   },
   {
     id: "pstack-explore",
@@ -90,24 +98,31 @@ const ROLES = [
       { action: "*", resource: "*", effect: "allow" },
       { action: "edit", resource: "*", effect: "deny" },
       { action: "shell", resource: "*", effect: "deny" },
+      { action: "question", resource: "*", effect: "deny" },
     ],
   },
   {
     id: "pstack-reviewer",
     mode: "subagent",
     description:
-      "pstack reviewer: one seat on an arena or interrogate panel. Attacks a diff and keeps only findings a run proves.",
+      "pstack reviewer: a read-only seat on an arena or interrogate panel. Attacks a diff and keeps only findings a run proves.",
     permissions: [
       { action: "*", resource: "*", effect: "allow" },
+      { action: "edit", resource: "*", effect: "deny" },
       { action: "subagent", resource: "*", effect: "deny" },
+      { action: "question", resource: "*", effect: "deny" },
     ],
   },
   {
     id: "pstack-comment",
     mode: "subagent",
     description:
-      "pstack comment-sicko role: deletes comments and workaround code in the caller's scope, and reports what it kept and why.",
-    permissions: [{ action: "*", resource: "*", effect: "allow" }],
+      "pstack comment-sicko role: reviews comments and workaround code in the caller's scope, reports deletions and flags, and never edits application code.",
+    permissions: [
+      { action: "*", resource: "*", effect: "allow" },
+      { action: "edit", resource: "*", effect: "deny" },
+      { action: "question", resource: "*", effect: "deny" },
+    ],
   },
 ] as const;
 
@@ -205,20 +220,17 @@ export default Plugin.define({
           }
           seenSkills.add(skill.id);
 
-          const isEntry = skill.id === ENTRY_ID;
           const patch = {
-            name: isEntry ? "pstack" : skill.name || skill.id,
-            description: isEntry
-              ? "Run pstack: route any non-trivial coding task to a playbook, delegate to role subagents, and verify the result."
-              : skill.description,
+            name: skill.name || skill.id,
+            description: skill.description,
             path: skill.path,
-            content: isEntry ? entrySkillBody(SKILLS_ROOT) : skill.content,
-            autoinvoke: skill.autoinvoke,
+            content: skill.content,
+            autoinvoke: false,
           };
 
           if (existing && existing.path !== skill.path) {
-            // Another root already claims this id. Replace the entry outright: an update can
-            // leave the foreign path in place, and the path is what routing reads.
+            // Another root already claims this id. Replace it outright: an update can leave
+            // the foreign path in place, and the path is what routing reads.
             editor.remove(skill.id);
             editor.add({ id: skill.id, ...patch } as never);
           } else if (existing) {
@@ -339,7 +351,7 @@ export default Plugin.define({
               return {
                 content: [
                   `Spawned pstack ${input.role} as session ${child.id} in ${directory}.`,
-                  "It runs in the background. Continue working, or call pstack_spawn again with background false to block.",
+                  "It runs in the background. Continue working, and read its later transcript with pstack_transcript({ session_id }).",
                 ].join("\n"),
                 metadata: { sessionID: child.id, role: input.role },
               };
