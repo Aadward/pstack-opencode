@@ -134,6 +134,23 @@ async function checkHarness(root) {
   console.log(`links: ${checked} relative link(s) resolve`);
 }
 
+/** Autopilot-full must send replacement owners to a real OpenCode trail and session ids. */
+async function checkAutopilotFull() {
+  const file = path.join(ROOT, "skills", "poteto-mode", "playbooks", "autopilot-full.md");
+  const body = await readFile(file, "utf8");
+  const lower = body.toLowerCase();
+  for (const banned of ["root agent's store", "path in the system prompt"]) {
+    if (lower.includes(banned)) {
+      errors.push(`autopilot-full: names a Cursor-only path "${banned}"`);
+    }
+  }
+  for (const required of ["decisions.tsv", "metadata.sessionID", "pstack_spawn", "pstack_transcript"]) {
+    if (!body.includes(required)) {
+      errors.push(`autopilot-full: does not name "${required}"`);
+    }
+  }
+}
+
 /** Every markdown file under a skill, so nested references are checked too. */
 async function walkMarkdown(dir) {
   const out = [];
@@ -260,6 +277,7 @@ async function main() {
   const dirs = await checkSkills(root);
   await checkRouting(root);
   await checkHarness(root);
+  await checkAutopilotFull();
   await checkAgents();
   await checkModels();
   await checkPlaybookRoutes();
