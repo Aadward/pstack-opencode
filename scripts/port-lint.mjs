@@ -32,6 +32,8 @@ const TEXT = /\.(md|sh|ts|mjs|js|json|txt|ya?ml)$/;
 export const TOKENS = [
   { id: "task-tool", pattern: /subagent_type|\bTask tool\b|\bgeneralPurpose\b/, note: "pstack_spawn({role})" },
   { id: "subagent-flags", pattern: /\breadonly:\s*(?:true|false)|environment:\s*"cloud"|cloud_base_branch|file_attachments/, note: 'role: "explore", directory' },
+  { id: "agent-mode", pattern: /\bagent mode\b/i, note: "the pstack-* subagent roles; pstack_spawn has no agent-mode flag" },
+  { id: "readonly-prose", pattern: /\breadonly\b(?!\s*__brand)/, markdownOnly: true, note: 'role: "explore" is read-only; no readonly flag strips MCP access' },
   { id: "background", pattern: /run_in_background/, note: "background: true" },
   { id: "cloud-agent", pattern: /[Cc]ursor cloud agent|\bcloud agents?\b/, note: "worktree + directory" },
   { id: "models-rule", pattern: /pstack-models\.mdc|\.cursor\/rules/, note: "the session role table" },
@@ -40,6 +42,7 @@ export const TOKENS = [
   { id: "loop", pattern: /\/loop\b/, note: "the automation tool" },
   { id: "automations", pattern: /\bAutomations?\b|update_state|SendToUser|api2\.cursor\.sh|\.cursor\/automations/, note: "the automation tool, or a skip line" },
   { id: "bugbot", pattern: /\bBugbot\b/, note: "an ordinary PR thread, triaged with gh" },
+  { id: "grok-bot", pattern: /\bGrok(?:\s+Bot)?\b|(?<!\bno )\bwebhooks?\b/i, note: "no Grok Bot or webhook; the automation tool is the wake path" },
   { id: "transcripts", pattern: /agent-transcripts|\.cursor\/projects/, note: "pstack_transcript" },
   { id: "project-skills", pattern: /\.cursor\/skills/, note: ".opencode/skills" },
   { id: "create-skill", pattern: /\/create-skill\b|\bcreate-skill\b/, note: "hand-write SKILL.md" },
@@ -58,6 +61,7 @@ export const TOKENS = [
  */
 export const ALLOWED = [
   { token: "bugbot", glob: "skills/poteto-mode/scripts/watch-pr/**", reason: "GitHub bot login and review-pass counting; the data it reads, not a host dependency" },
+  { token: "grok-bot", glob: "skills/poteto-mode/references/review-bot-triage.md", reason: 'generic GitHub "webhook-endpoint PR" in triage notes, not a host mechanism' },
   { token: "loop", glob: "skills/statechart/scripts/**", reason: "`loop-check.ts` is a filename, not Cursor's /loop" },
   { token: "models-rule", glob: "skills/no-prose/SKILL.md", reason: "enumerates other tools' config files it may be asked to audit" },
   { token: "project-skills", glob: "skills/no-prose/SKILL.md", reason: "enumerates other tools' config files it may be asked to audit" },
@@ -118,6 +122,7 @@ export async function scan(roots = ROOTS, base = REPO_ROOT) {
       const text = await readFile(path.join(base, root, rel), "utf8");
       const lines = text.split(/\r?\n/);
       for (const token of TOKENS) {
+        if (token.markdownOnly && !file.endsWith(".md")) continue;
         if (allowed(file, token.id)) continue;
         let count = 0;
         for (const line of lines) if (token.pattern.test(line)) count += 1;
@@ -161,16 +166,32 @@ export async function readBaseline(file = BASELINE) {
 export async function selftest() {
   const dir = await mkdtemp(path.join(os.tmpdir(), "port-lint-"));
   try {
-    await writeFile(path.join(dir, "bad.md"), "Write the rule to `~/.cursor/rules/pstack-models.mdc`.\n");
-    await writeFile(path.join(dir, "mild.md"), "Spawn a pstack worker with `pstack_spawn({role: \"code\"})`.\n");
+    await writeFile(
+      path.join(dir, "bad.md"),
+      [
+        "Write the rule to `~/.cursor/rules/pstack-models.mdc`.",
+        "Spawn an investigator in agent mode because readonly strips MCP access, then wake a Grok Bot over a webhook.",
+      ].join("\n") + "\n",
+    );
+    await writeFile(
+      path.join(dir, "mild.md"),
+      [
+        'Spawn a pstack worker with `pstack_spawn({role: "code"})`.',
+        'Brand a type with `{ readonly __brand: "AgentId" }`.',
+        "The automation has no webhook URL.",
+      ].join("\n") + "\n",
+    );
+    await writeFile(path.join(dir, "mild.ts"), "interface X { readonly owner: string; }\n");
     const hits = await scan(["."], dir);
     const seen = [...hits.keys()];
-    const bad = seen.some((key) => splitKey(key)[0] === "mild.md");
-    const caught = seen.filter((key) => splitKey(key)[0] === "bad.md").length;
-    if (bad || caught === 0) {
-      throw new Error(`selftest: caught ${caught} token(s) in the dirty sample, ${bad ? "and flagged the clean one" : "clean sample ok"}`);
+    const bad = seen.filter((key) => ["mild.md", "mild.ts"].includes(splitKey(key)[0]));
+    const caught = new Set(seen.filter((key) => splitKey(key)[0] === "bad.md").map((key) => splitKey(key)[1]));
+    const expected = ["agent-mode", "readonly-prose", "grok-bot", "models-rule"];
+    const missing = expected.filter((id) => !caught.has(id));
+    if (bad.length || missing.length) {
+      throw new Error(`selftest: missing ${missing.join(", ") || "none"} in the dirty sample, flagged the clean one ${bad.length} time(s)`);
     }
-    return caught;
+    return caught.size;
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
