@@ -30,6 +30,8 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const PACKAGE_ROOT = path.resolve(HERE, "..");
 const SKILLS_ROOT = path.join(PACKAGE_ROOT, "skills");
 const SETUP_SKILL = path.join(SKILLS_ROOT, "setup-pstack", "SKILL.md");
+/** Skills that stay visible to automatic model invocation; the rest load only by explicit path. */
+const AUTOINVOKE_SKILLS = new Set(["typescript-best-practices"]);
 
 const MIN_VERSION: [number, number, number] = [2, 4, 0];
 
@@ -225,7 +227,7 @@ export default Plugin.define({
             description: skill.description,
             path: skill.path,
             content: skill.content,
-            autoinvoke: false,
+            autoinvoke: AUTOINVOKE_SKILLS.has(skill.id),
           };
 
           if (existing && existing.path !== skill.path) {

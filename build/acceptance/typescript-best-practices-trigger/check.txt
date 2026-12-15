@@ -1,0 +1,6 @@
+registered skills: 61
+model-invocable skills: ["typescript-best-practices"]
+typescript skill path: E:\Temp\opencode\pstack-wt\issue-45\skills\typescript-best-practices\SKILL.md
+poteto-mode route: .ts/.tsx -> ../typescript-best-practices/SKILL.md
+pstack-harness: documents no paths frontmatter and manual route
+PASS

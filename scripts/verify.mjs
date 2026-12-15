@@ -97,6 +97,35 @@ async function checkRouting(root) {
   console.log(`routing: ${onDisk.size} playbooks on disk, all named in poteto-mode`);
 }
 
+/** OpenCode has no paths frontmatter, so the TS skill needs a visible entry and a path route. */
+async function checkTypescriptTrigger(root) {
+  const skill = path.join(root, "typescript-best-practices", "SKILL.md");
+  const mode = path.join(root, "poteto-mode", "SKILL.md");
+  const harness = path.join(root, "pstack-harness", "SKILL.md");
+  if (!existsSync(skill) || !existsSync(mode) || !existsSync(harness)) return;
+
+  const front = frontmatter(await readFile(skill, "utf8"));
+  if (front.keys.has("disable-model-invocation")) {
+    errors.push("typescript-best-practices: disable-model-invocation hides it from model invocation");
+  }
+
+  const plugin = await readFile(path.join(ROOT, "src", "index.ts"), "utf8");
+  if (!plugin.includes(`"typescript-best-practices"`)) {
+    errors.push("trigger: src/index.ts does not exempt typescript-best-practices from autoinvoke false");
+  }
+
+  const route = "../typescript-best-practices/SKILL.md";
+  for (const [name, file] of [
+    ["poteto-mode", mode],
+    ["pstack-harness", harness],
+  ]) {
+    if (!(await readFile(file, "utf8")).includes(route)) {
+      errors.push(`trigger: ${name} does not route to ${route}`);
+    }
+  }
+  console.log("trigger: typescript-best-practices is model-invocable and routed by path");
+}
+
 /** The binding is the one file poteto-mode routes to; a missing target is a broken run. */
 async function checkHarness(root) {
   const file = path.join(root, "pstack-harness", "SKILL.md");
@@ -238,6 +267,7 @@ async function main() {
 
   const dirs = await checkSkills(root);
   await checkRouting(root);
+  await checkTypescriptTrigger(root);
   await checkHarness(root);
   await checkAgents();
   await checkModels();

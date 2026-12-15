@@ -6,7 +6,8 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 
 | Piece | Evidence |
 | --- | --- |
-| 61 skills registered at runtime | `PSTACK_DEBUG=1` logs `loaded 61 skills`, all hidden from automatic model selection and including the `pstack-harness` binding; `@poteto-mode` loads the mode explicitly |
+| 61 skills registered at runtime | `PSTACK_DEBUG=1` logs `loaded 61 skills`, all hidden from automatic model selection except `typescript-best-practices`, and including the `pstack-harness` binding; `@poteto-mode` loads the mode explicitly |
+| TypeScript skill trigger | `typescript-best-practices` has no `disable-model-invocation`, the plugin sets `autoinvoke: true` only for it, and `poteto-mode` routes `.ts`/`.tsx` work to its path; `verify.mjs` asserts all three because OpenCode has no `paths` frontmatter |
 | 7 agents, no pinned model by default | `opencode debug agents --standalone` lists `pstack-mode` (primary) and six subagents, all without `model` |
 | Routing by absolute path | a `pstack-mode` run read `poteto-mode/SKILL.md`, answered **22 playbooks** and **Investigation** |
 | `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all six roles and `pstack_spawn`, and resolves every `../pstack-harness/...` link |
