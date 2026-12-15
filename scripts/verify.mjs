@@ -221,6 +221,42 @@ async function checkAutopilotFull() {
   }
 }
 
+/** OpenCode loads skills with @skill-id, not bare names or unregistered slash commands. */
+async function checkHelpExamples(root) {
+  const skillIds = new Set(
+    (await readdir(root, { withFileTypes: true }))
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name),
+  );
+  const files = ["poteto-help/references/recipes.md", "poteto-help/references/prompting.md"];
+  let references = 0;
+
+  for (const rel of files) {
+    const text = await readFile(path.join(root, rel), "utf8");
+    for (const match of text.matchAll(/@([a-z0-9]+(?:-[a-z0-9]+)*(?:-<[^>]+>)?)/g)) {
+      references += 1;
+      if (/^verify-<[^>]+>$/.test(match[1])) continue;
+      if (!skillIds.has(match[1])) errors.push(`${rel}: @${match[1]} is not a skill id`);
+    }
+    for (const match of text.matchAll(/`([^`]*)`/g)) {
+      const code = match[1];
+      for (const slash of code.matchAll(/\/([a-z][a-z0-9-]*)/g)) {
+        if (slash[1] !== "pstack" && slash[1] !== "pstack-setup") {
+          errors.push(`${rel}: /${slash[1]} is not a registered slash command; use @${slash[1]}`);
+        }
+      }
+      const bare = code.replace(/^@/, "");
+      if (code.startsWith("/") || code.startsWith("@")) continue;
+      for (const id of skillIds) {
+        if (bare === id || bare.startsWith(`${id} `)) {
+          errors.push(`${rel}: skill invocation "${code}" must name @${id}`);
+        }
+      }
+    }
+  }
+  console.log(`help examples: ${references} @skill reference(s) resolve`);
+}
+
 /** Every markdown file under a skill, so nested references are checked too. */
 async function walkMarkdown(dir) {
   const out = [];
@@ -390,6 +426,7 @@ async function main() {
   await checkTypescriptTrigger(root);
   await checkHarness(root);
   await checkAutopilotFull();
+  await checkHelpExamples(root);
   await checkAgents();
   await checkPotetoAgent();
   await checkModels();

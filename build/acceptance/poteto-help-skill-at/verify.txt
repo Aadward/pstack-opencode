@@ -1,0 +1,17 @@
+$ bash scripts/verify.sh
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 67 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 3
+checked 61 skill(s) in E:\Temp\opencode\pstack-wt\issue-38\skills
+ok
+
+$ node build/acceptance/poteto-help-skill-at/check.mjs
+skills/poteto-help/references/recipes.md: @in-your-own-words @sharpen @reframe @how @why @recall @teach @verify-<app> @tdd @architect @arena @interrogate @no-prose @create-formal-verification-skill @maintain-formal-verification-skill @swarm @show-me-your-work @ketchup @reflect @bro
+skills/poteto-help/references/prompting.md: @recall @how @why @teach
+PASS
