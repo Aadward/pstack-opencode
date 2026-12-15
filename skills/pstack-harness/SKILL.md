@@ -39,7 +39,7 @@ The brief you pass has three parts, in this order:
 2. The scope: files, data shape, success criteria.
 3. The bar.
 
-For every role except `comment`, `pstack_spawn` prepends two lines itself: `Read <abs>/poteto-mode/worker.md before anything else.`, then the absolute path of this binding. Never type either line. Do not restate the operator rules; the child reads them from `worker.md`. The bar you state is the whole bar, so make it a command where you can and add no check above it.
+For every role except `comment`, `pstack_spawn` prepends the kickoff itself: `Read <abs>/poteto-mode/worker.md before anything else.`, then the absolute path of this binding, then the absolute path of `poteto-mode/SKILL.md` with the instruction to read it in full before any work, including its inline Principles index, and to navigate to a leaf `principle-*` skill whenever it applies one. Those roles also run with `agents/poteto-agent.md` as their role instructions. Never type those lines. Do not restate the operator rules; the child reads them from `worker.md`. The bar you state is the whole bar, so make it a command where you can and add no check above it.
 
 - The brief carries your decisions. Anything the child must not choose, you choose and write down.
 - `background: true` returns the child session id and does not block; use `pstack_transcript({ session_id })` with that id to read the later transcript. The default blocks and returns the report, so use background only for parallel work.

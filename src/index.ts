@@ -185,13 +185,13 @@ function modeInstructions(root: string, models: ModelsConfig): string {
   ].join("\n");
 }
 
-/** The one role whose instructions are a fixed persona rather than the router prompt. */
-async function commentPersona(): Promise<string> {
+/** Read a role prompt from agents/, falling back to a short copy if the file is missing. */
+async function agentBody(file: string, fallback: string): Promise<string> {
   try {
-    const raw = await readFile(path.join(PACKAGE_ROOT, "agents", "comment-sicko.md"), "utf8");
+    const raw = await readFile(path.join(PACKAGE_ROOT, "agents", file), "utf8");
     return splitFrontmatter(raw).body.trim();
   } catch {
-    return "You are comment-sicko. Delete comments and flag workaround code in the caller's scope. Report only; never edit application code.";
+    return fallback;
   }
 }
 
@@ -203,7 +203,14 @@ export default Plugin.define({
     const admin = new Report();
     const skills = await loadSkills(SKILLS_ROOT);
     const models = await readModels(ctx);
-    const commentPrompt = await commentPersona();
+    const commentPrompt = await agentBody(
+      "comment-sicko.md",
+      "You are comment-sicko. Delete comments and flag workaround code in the caller's scope. Report only; never edit application code.",
+    );
+    const potetoPrompt = await agentBody(
+      "poteto-agent.md",
+      "You are operating as poteto-mode's full agent style. Read the `poteto-mode` skill's `SKILL.md` in full before doing any work, including its inline Principles index. If no such file exists, stop and tell your parent.",
+    );
     const registrations: Array<{ dispose(): Promise<void> }> = [];
 
     for (const issue of models.issues) admin.add(`models: ${issue}`);
@@ -263,6 +270,8 @@ export default Plugin.define({
               agent.instructions = modeInstructions(SKILLS_ROOT, models);
             } else if (role.id === "pstack-comment") {
               agent.instructions = commentPrompt;
+            } else {
+              agent.instructions = potetoPrompt;
             }
             if (models.present) {
               if (route) agent.model = route as never;

@@ -8,6 +8,7 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | --- | --- |
 | 61 skills registered at runtime | `PSTACK_DEBUG=1` logs `loaded 61 skills`, all hidden from automatic model selection and including the `pstack-harness` binding; `@poteto-mode` loads the mode explicitly |
 | 7 agents, no pinned model by default | `opencode debug agents --standalone` lists `pstack-mode` (primary) and six subagents, all without `model` |
+| poteto-agent prompt | `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore`, and `pstack-reviewer` run `agents/poteto-agent.md` as instructions; `pstack_spawn` prepends the absolute `poteto-mode/SKILL.md` path and the read-in-full requirement to every non-`comment` kickoff |
 | Routing by absolute path | a `pstack-mode` run read `poteto-mode/SKILL.md`, answered **22 playbooks** and **Investigation** |
 | `pstack-harness` binding | `poteto-mode` names `../pstack-harness/SKILL.md`; `verify.mjs` asserts the file exists, names all six roles and `pstack_spawn`, and resolves every `../pstack-harness/...` link |
 | `comment-sicko` delegation | `no-comments` calls `pstack_spawn({ role: "comment" })`; `verify.mjs` asserts every literal `subagent_type` in a skill has a `pstack-harness` row |

@@ -1,0 +1,20 @@
+$ bash scripts/verify.sh
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+links: 63 relative link(s) resolve
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 3
+checked 61 skill(s) in E:\Temp\opencode\pstack-wt\issue-34\skills
+ok
+
+$ node build/acceptance/34-poteto-agent-prompt/check.mjs
+code: kickoff has worker first, harness path, and E:\Temp\opencode\pstack-wt\issue-34\skills\poteto-mode\SKILL.md
+judge: kickoff has worker first, harness path, and E:\Temp\opencode\pstack-wt\issue-34\skills\poteto-mode\SKILL.md
+worker: kickoff has worker first, harness path, and E:\Temp\opencode\pstack-wt\issue-34\skills\poteto-mode\SKILL.md
+explore: kickoff has worker first, harness path, and E:\Temp\opencode\pstack-wt\issue-34\skills\poteto-mode\SKILL.md
+reviewer: kickoff has worker first, harness path, and E:\Temp\opencode\pstack-wt\issue-34\skills\poteto-mode\SKILL.md
+comment: fixed persona unchanged
+poteto-agent prompt: restored and wired as non-comment role instructions
+PASS

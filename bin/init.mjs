@@ -247,6 +247,9 @@ async function doctor() {
   if (!existsSync(path.join(PACKAGE_ROOT, "agents", "comment-sicko.md"))) {
     problems.push("package is incomplete: agents/comment-sicko.md is missing");
   }
+  if (!existsSync(path.join(PACKAGE_ROOT, "agents", "poteto-agent.md"))) {
+    problems.push("package is incomplete: agents/poteto-agent.md is missing");
+  }
   if (shipped.length !== 61) problems.push(`package ships ${shipped.length} skills, expected 61`);
   if (playbooks.length !== 22) problems.push(`package ships ${playbooks.length} playbooks, expected 22`);
 
