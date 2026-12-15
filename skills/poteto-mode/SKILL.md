@@ -17,7 +17,7 @@ The Principles section below grounds every trigger. In your reply, name each pri
 The remaining triggers live only here:
 
 - First message → restate the user's goal and the smallest change that meets it, then proceed. Open each delegation brief, PR `## Why`, and final report with the goal.
-- Starting any agent, whether a delegated subagent or a background worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from an explicit path, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path.
+- Starting any agent, whether a delegated subagent or a background worker → the first line of its kickoff is `Read <path>/worker.md before anything else.`, with `<path>` the absolute path of this skill's folder. The operator's rules live in skills that only load from an explicit path, so they reach another agent no other way. Keep the rest of the kickoff to the goal and the task, plus this file's absolute path. Every non-comment delegate also reads this `SKILL.md` in full before any work, including its inline Principles index, and opens a leaf `principle-*` skill whenever it applies one.
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Reading or editing `.ts` or `.tsx` → read [`../typescript-best-practices/SKILL.md`](../typescript-best-practices/SKILL.md) before the first access and apply its rules.

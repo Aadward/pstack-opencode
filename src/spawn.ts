@@ -82,10 +82,12 @@ export function briefWithContract(
   if (role === "comment") return brief.trim();
 
   const worker = path.join(root, "poteto-mode", "worker.md");
+  const mode = path.join(root, "poteto-mode", "SKILL.md");
   const harness = path.join(root, "pstack-harness", "SKILL.md");
   return [
     `Read ${worker} before anything else.`,
     `The OpenCode binding is at ${harness}; read it once before your first delegated step.`,
+    `You are operating as poteto-mode's full agent style. Read the \`poteto-mode\` skill's \`SKILL.md\` in full before doing any work, including its inline Principles index. It is at ${mode}. Use the absolute path your parent gave you. If no such file exists, stop and tell your parent. Navigate to a leaf \`principle-*\` skill whenever you apply that principle.`,
     "",
     brief.trim(),
   ].join("\n");

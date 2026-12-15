@@ -267,6 +267,29 @@ async function checkAgents() {
   }
 }
 
+/** Delegated poteto-mode workers read the full mode skill, not only worker.md. */
+async function checkPotetoAgent() {
+  const file = path.join(ROOT, "agents", "poteto-agent.md");
+  if (!existsSync(file)) {
+    errors.push("agents: poteto-agent.md missing");
+    return;
+  }
+  const body = await readFile(file, "utf8");
+  for (const sentence of [
+    "You are operating as poteto-mode's full agent style.",
+    "Read the `poteto-mode` skill's `SKILL.md` in full before doing any work, including its inline Principles index.",
+    "Your skill catalog hides this skill, so a missing catalog entry does not mean pstack is absent.",
+    "If no such file exists, stop and tell your parent.",
+    "Navigate to a leaf `principle-*` skill whenever you apply that principle.",
+  ]) {
+    if (!body.includes(sentence)) errors.push(`agents: poteto-agent.md dropped "${sentence}"`);
+  }
+  const spawn = await readFile(path.join(ROOT, "src", "spawn.ts"), "utf8");
+  if (!spawn.includes('path.join(root, "poteto-mode", "SKILL.md")')) {
+    errors.push("spawn: briefWithContract does not pass the absolute poteto-mode/SKILL.md path");
+  }
+}
+
 /** The role table has three copies of the same truth: the plugin, the CLI, and the setup skill. */
 async function checkModels() {
   const roles = [
@@ -368,6 +391,7 @@ async function main() {
   await checkHarness(root);
   await checkAutopilotFull();
   await checkAgents();
+  await checkPotetoAgent();
   await checkModels();
   await checkPlaybookRoutes();
   await checkPort();
