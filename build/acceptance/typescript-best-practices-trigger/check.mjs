@@ -1,4 +1,4 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import plugin from "../../../src/index.ts";
@@ -64,12 +64,12 @@ const skills = skillEditor.items;
 if (skills.size !== 61) throw new Error(`expected 61 registered skills, got ${skills.size}`);
 
 const visible = [...skills.values()].filter((skill) => skill.autoinvoke).map((skill) => skill.id);
-if (JSON.stringify(visible) !== JSON.stringify(["typescript-best-practices"])) {
-  throw new Error(`expected only typescript-best-practices autoinvokable, got ${JSON.stringify(visible)}`);
+if (visible.length !== 0) {
+  throw new Error(`expected every skill hidden, got autoinvokable ${JSON.stringify(visible)}`);
 }
 
 for (const [id, skill] of skills) {
-  if (id !== "typescript-best-practices" && skill.autoinvoke !== false) {
+  if (skill.autoinvoke !== false) {
     throw new Error(`${id} has autoinvoke=${skill.autoinvoke}`);
   }
 }
@@ -78,6 +78,10 @@ const ts = skills.get("typescript-best-practices");
 if (!ts.content.includes("# TypeScript best practices")) throw new Error("typescript skill body missing");
 if (!ts.path.endsWith(path.join("skills", "typescript-best-practices", "SKILL.md"))) {
   throw new Error(`unexpected skill path: ${ts.path}`);
+}
+const tsSource = await readFile(ts.path, "utf8");
+if (!/^disable-model-invocation:\s*true$/m.test(tsSource)) {
+  throw new Error("typescript-best-practices frontmatter must keep disable-model-invocation: true");
 }
 
 const mode = skills.get("poteto-mode").content;
@@ -91,7 +95,7 @@ for (const needle of ["no `paths` field", "@typescript-best-practices", "../type
 }
 
 console.log("registered skills:", skills.size);
-console.log("model-invocable skills:", JSON.stringify(visible));
+console.log("model-invocable skills:", JSON.stringify(visible), "(all autoinvoke=false)");
 console.log("typescript skill path:", ts.path);
 console.log("poteto-mode route: .ts/.tsx -> ../typescript-best-practices/SKILL.md");
 console.log("pstack-harness: documents no paths frontmatter and manual route");
