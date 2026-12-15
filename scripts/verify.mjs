@@ -373,6 +373,33 @@ async function checkPlaybookRoutes() {
 }
 
 /**
+ * Skill prose must point at pstack-harness's model-path rule instead of hardcoding
+ * the default home path. The only allowed mentions are lines that explain both env
+ * overrides (`PSTACK_MODELS_FILE`, `XDG_CONFIG_HOME`) alongside the default.
+ */
+async function checkModelPaths(root) {
+  const wall = "~/.config/opencode/pstack.models.json";
+  let checked = 0;
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    if (!entry.isDirectory()) continue;
+    for (const file of await walkMarkdown(path.join(root, entry.name))) {
+      const text = await readFile(file, "utf8");
+      const lines = text.split(/\r?\n/);
+      for (let i = 0; i < lines.length; i += 1) {
+        if (!lines[i].includes(wall)) continue;
+        checked += 1;
+        if (!lines[i].includes("PSTACK_MODELS_FILE") || !lines[i].includes("XDG_CONFIG_HOME")) {
+          errors.push(
+            `models: ${path.relative(root, file)}:${i + 1} hardcodes ${wall} without explaining PSTACK_MODELS_FILE and XDG_CONFIG_HOME`,
+          );
+        }
+      }
+    }
+  }
+  return checked;
+}
+
+/**
  * The port must only shrink. `port-baseline.json` names every remaining Cursor
  * dependency, so nothing can be missed by accident: an occurrence leaves the
  * tree only when someone deletes its baseline entry in the same commit, and a
@@ -431,6 +458,8 @@ async function main() {
   await checkPotetoAgent();
   await checkModels();
   await checkPlaybookRoutes();
+  const pathMentions = await checkModelPaths(root);
+  console.log(`model paths: ${pathMentions} default-path mention(s), each explaining env overrides`);
   await checkPort();
 
   console.log(`checked ${dirs.length} skill(s) in ${root}`);
