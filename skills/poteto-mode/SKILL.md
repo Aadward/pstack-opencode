@@ -21,8 +21,8 @@ The remaining triggers live only here:
 - A fork you could settle by running something → prototype it per `playbooks/prototype.md` instead of asking.
 - Code → name the data shape first. Across a function boundary → **architect**. Fan-out → **swarm**. Bakeoff → **arena**. Contested design → **interrogate**.
 - Prose, your reply included → **unslop**. Docs, PR descriptions, commit messages → **technical-writing**.
-- Before commit → **deslop** over the diff. Before review → **no-comments**.
-- Shipping UI / IDE / CLI → **control-ui** or **control-cli**, or a generated `verify-<app>` when the project has one.
+- Before commit → **deslop** over the diff when that skill is available. Before review → **no-comments**.
+- Shipping UI / IDE / CLI → **control-ui** or **control-cli** when available, or a generated `verify-<app>` when the project has one.
 - A number you measured → **benchmark-checklist**.
 - PR status → the **Babysit** playbook, not the harness's built-in PR watcher. Landing a green stack → the **Shipping** playbook.
 - Bot review comments → judge each on its merits.
@@ -83,7 +83,7 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool; the validated route table for this session is at the end of your `pstack-mode` instructions. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), the panel seats, and the `comment` pass for `no-comments`.
+**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool. When `model` is omitted, `pstack_spawn` resolves the role's configured route from `~/.config/opencode/pstack.models.json`, then the parent model; in `pstack-mode`, the validated route table at the end of the instructions mirrors that file. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), the panel seats, and the `comment` pass for `no-comments`.
 
 **Defaults, before any configuration exists:**
 

@@ -44,6 +44,9 @@ async function checkSkills(root) {
   const dirs = entries.filter((entry) => entry.isDirectory()).map((entry) => entry.name);
 
   for (const id of dirs) {
+    if (id === "pstack") {
+      errors.push("pstack: entry skill must not exist; every skill is hidden and loaded explicitly with @poteto-mode");
+    }
     const file = path.join(root, id, "SKILL.md");
     if (!existsSync(file)) {
       errors.push(`${id}: missing SKILL.md`);

@@ -76,7 +76,7 @@
 | 5 | Custom Modes 的"一键钉住"交互 | 属于 Cursor UI 原语 | 能力已由常驻 agent 近似；交互本身不可迁移 |
 | 6 | Cursor transcript 目录格式（`~/.cursor/projects/<slug>/agent-transcripts/`） | 数据格式与路径由 Cursor 拥有 | 不迁移；需要历史时用 OpenCode session API |
 
-**外部依赖（已收编）：** `cursor-team-kit` 的 `/deslop`、`control-ui`、`control-cli` 已原样移植到 `extras/skills/`，随包发布；不再有 skip 分支。
+**外部依赖（不随包发布）：** `cursor-team-kit` 的 `/deslop`、`control-ui`、`control-cli` 不属于原版 pstack 的 60 个 skill，已从本包移除；需要时由外部单独安装。
 
 ---
 

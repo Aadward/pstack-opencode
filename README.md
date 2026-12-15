@@ -15,21 +15,19 @@ opencode-pstack
 
 `opencode-pstack` writes one loader into `~/.config/opencode/plugins/`, which OpenCode auto-loads. Run through `npx`, the package lives in npm's cache, so the installer copies it into the config directory instead of pointing at a path that can be cleared. `--vendor` forces that copy. Remove everything with `opencode-pstack --uninstall`.
 
-Then, in any project:
+Then, in any project, mention the mode skill in a thread:
 
 ```
-/pstack fix the retry loop in src/queue.ts
+@poteto-mode fix the retry loop in src/queue.ts
 ```
 
-or select the **pstack-mode** agent and type normally, or mention `@pstack` in a thread.
+or select the **pstack-mode** agent and type normally, or use `/pstack fix the retry loop in src/queue.ts`.
 
 ## What you get
 
-- **65 skills** registered at runtime: the 60 upstream skills, the `pstack` entry, the `pstack-harness` OpenCode binding, and the vendored `deslop`, `control-ui`, and `control-cli` skills. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Only the `pstack` entry is visible to model selection; the rest are reached by path, exactly as upstream routes them.
-- **`pstack-harness` binding**: the one page `poteto-mode` reads before delegating. It maps `Task`, `readonly`, `AskQuestion`, the todolist, `/loop`, and the model rule onto `pstack_spawn`, the six role agents, `question`, and the OpenCode tools, so a run does not have to improvise the mapping.
-- **`deslop`**: the `cursor-team-kit` skill that strips AI slop from the branch diff before commit, carried verbatim (MIT). `poteto-mode` runs it before review.
-- **`control-ui` / `control-cli`**: the `cursor-team-kit` harness skills for driving a browser or terminal locally, carried verbatim (MIT). They reuse the project's Playwright/Cypress/tmux tooling instead of adding dependencies.
-- **7 agents**: `pstack-mode` (primary) plus `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore` (denies edit and shell), `pstack-reviewer` (cannot spawn), and `pstack-comment` (the comment-sicko persona for `no-comments`).
+- **61 skills** registered at runtime: the 60 upstream skills and the `pstack-harness` OpenCode binding. The 22 playbooks, 24 principles, and situational skills (`arena`, `swarm`, `interrogate`, `architect`, `how`, `why`, `recall`, `statechart`, …) are all there. Every skill is hidden from automatic model selection; mention `@poteto-mode` (or another skill id) to load one explicitly, and `poteto-mode` reaches the rest by path.
+- **`pstack-harness` binding**: the one page `poteto-mode` reads before delegating. It defines the six role agents, the brief contract, how model selection resolves, what OpenCode permissions enforce, and what this harness cannot do, so a run does not have to improvise the mapping.
+- **7 agents**: `pstack-mode` (primary) plus `pstack-code`, `pstack-judge`, `pstack-worker`, `pstack-explore` (denies edit and shell), `pstack-reviewer` (denies edit and spawning), and `pstack-comment` (the comment-sicko persona for `no-comments`, denies edit). All six subagents deny the `question` tool.
 - **`pstack_spawn` tool**: delegate to a role with an optional per-call model. OpenCode normally picks a model per agent, not per call; this restores the Cursor behaviour. Omit `model` to use the role's configured route, then the parent session model.
 - **Optional `/pstack-setup`**: one JSON file assigns a model per role. Unset roles inherit. Nothing breaks if you never run it.
 - **An autonomy guard**: `git push --force`, deploys, `rm -rf /`-class deletes, and outward messages (`gh pr comment`, `npm publish`) are upgraded to `ask`. Nothing else is interrupted.
@@ -70,7 +68,7 @@ PSTACK_DEBUG=1 opencode run --standalone --archived "Reply with exactly: OK"
 Expected, in the logs:
 
 ```
-[pstack] loaded 65 skills, 7 agents, 2 commands, 1 tool, 1 guard
+[pstack] loaded 61 skills, 7 agents, 2 commands, 2 tools, 1 guard
 [pstack] models: none, every role inherits
 ```
 
@@ -112,7 +110,7 @@ The plugin validates every route against the models the session actually offers.
 
 ## Duplicate skill roots
 
-If pstack is also installed from an older skill-only port (for example `~/.agents/skills` or `~/.config/opencode/skills`), OpenCode sees two definitions for the same id and keeps the one loaded from disk — the plugin's copy does not win. `opencode-pstack doctor` and the startup log both name the overlap; remove the other copy to get this package's version. Routing still reads this package's files by absolute path, and `/pstack` is unaffected because that id exists only here. The `pstack-mode` instructions also name this package's `pstack-harness` by absolute path, so delegation keeps the correct binding even when the `pstack-harness` id itself resolves to the older copy.
+If pstack is also installed from an older skill-only port (for example `~/.agents/skills` or `~/.config/opencode/skills`), OpenCode sees two definitions for the same id and keeps the one loaded from disk — the plugin's copy does not win. `opencode-pstack doctor` and the startup log both name the overlap; remove the other copy to get this package's version. Routing still reads this package's files by absolute path, and `/pstack` is unaffected because commands exist only in the plugin. The `pstack-mode` instructions also name this package's `pstack-harness` by absolute path, so delegation keeps the correct binding even when the `pstack-harness` id itself resolves to the older copy.
 
 
 ## What does not port
@@ -122,7 +120,7 @@ If pstack is also installed from an older skill-only port (for example `~/.agent
 - **Cloud agents / Project workers**: use `git worktree` and local parallel sessions.
 - **Custom Modes' one-keystroke pinning**: `pstack-mode` keeps the rules in context, but switching agents is a heavier action than Option/Alt+Enter.
 
-The skill text is this repository's own. It started as a copy of upstream pstack and was then ported line by line to OpenCode, so it no longer matches upstream byte for byte; `pstack.json` records which commit it started from. The non-pstack skills under `extras/` are carried verbatim from `cursor-team-kit`. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
+The skill text is this repository's own. It started as a copy of upstream pstack and was then ported line by line to OpenCode, so it no longer matches upstream byte for byte; `pstack.json` records which commit it started from. See [`docs/pstack-opencode-port.md`](docs/pstack-opencode-port.md) for the full matrix.
 
 ## Maintainers
 
@@ -131,7 +129,7 @@ node scripts/verify.mjs              # contract, routing, and port checks
 node bin/init.mjs                    # reinstall the loader
 ```
 
-`skills/` is the source of truth: edit it directly. `scripts/port-lint.mjs` fails the build if Cursor-specific wording comes back, so a change that reintroduces a Cursor mechanism needs the port, not a raised threshold. `pstack.json` records the upstream commit this fork started from, the plugin version, and the skills from other plugins (`extras`, with `extraSources`).
+`skills/` is the source of truth: edit it directly. `scripts/port-lint.mjs` fails the build if Cursor-specific wording comes back, so a change that reintroduces a Cursor mechanism needs the port, not a raised threshold. `pstack.json` records the upstream commit this fork started from and the plugin version.
 
 Syncing upstream is a manual port, not a script: read the diff between the recorded commit and the new one, and apply what you want by hand.
 

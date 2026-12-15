@@ -17,7 +17,7 @@ This file maps questions to the skills and guide pages that hold the answers. Th
 Infer the need from the message and the conversation. A named situation, such as "which skill reviews a PR?", goes straight to its section. If the need is still unclear, ask one multiple-choice question with the `question` tool and these options, then answer only the section they pick:
 
 - Get set up
-- Start a task with `/pstack`
+- Start a task with `@poteto-mode`
 - Pick a skill for a situation
 - Fix a run that went wrong
 - Make pstack my own
@@ -37,9 +37,9 @@ When the model file is missing and it matters, ask whether the user wants to pic
 
 1. Install with `opencode plugin add opencode-pstack`, or with `npm i -g opencode-pstack` then `opencode-pstack` for a local checkout or tarball.
 2. Optionally run [`/pstack-setup`](../setup-pstack/SKILL.md). It asks for a reasoning budget, maps a model to each role, and writes one file, `~/.config/opencode/pstack.models.json`, which every delegation re-reads. Then it offers once each to generate a verification skill and a formal verification skill for the project, unless the project already has one.
-3. Start a real task with `/pstack`, a goal, and a check that can pass or fail.
+3. Start a real task with `@poteto-mode` (or `/pstack` to switch to the `pstack-mode` agent), a goal, and a check that can pass or fail.
 
-Installing changes nothing until the user starts a task. The `pstack` entry is the only skill visible to model selection, and the rest load when `pstack-mode` reads them by path or the user names one. The [README](../../README.md) and have the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
+Installing changes nothing until the user starts a task. Every skill is hidden from automatic model selection, so mention `@poteto-mode` in a thread to load the mode, or select `pstack-mode` / use `/pstack` to keep its rules on; the rest of the tree loads when `poteto-mode` reads it by path or the user names a skill. The [README](../../README.md) has the details. Offer to word their first prompt with them, per [`references/prompting.md`](references/prompting.md).
 
 If cost is the worry, say where the tokens go and how to spend fewer. pstack spends extra tokens on subagents and review panels. Rerun `/pstack-setup` and pick a smaller budget or cheaper models. A role set to `auto` or `inherit-parent` runs on the session's model, which saves tokens when that model is a cheap one. A shorter panel list runs fewer subagents, one for each entry. Save `/pstack` for work that needs rigor.
 
@@ -47,21 +47,22 @@ This is the OpenCode build: one plugin, one skill tree, and the `pstack-mode` ag
 
 The skills use the Agent Skills format, which OpenCode also reads from a project's `.opencode/skills/<name>/SKILL.md` and the user's `~/.config/opencode/skills/`. Delegation, model choice, and long unattended runs are wired to `pstack_spawn`, the model file, and the `automation` tool, so a copy of the tree elsewhere loses those parts.
 
-## Start a task with `/pstack`
+## Start a task with `@poteto-mode`
 
-`/pstack` matches the task to a playbook, keeps the playbook's steps as a list in the reply, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. has examples.
+`@poteto-mode` loads `poteto-mode`, which matches the task to a playbook, keeps the playbook's steps as a list in the reply, and runs the other skills as the steps need them. A good prompt states the goal and how to tell it's done. It doesn't list skills, because a hand-written sequence tends to drop or reorder steps the playbook would keep. Read [`references/prompting.md`](references/prompting.md) before you help word one. [`references/recipes.md`](references/recipes.md) has examples.
 
-Whether `pstack-mode` stays on depends on how the user starts it:
+Whether the mode stays on depends on how the user starts it:
 
+- `@poteto-mode` loads the skill for that message in the current agent; repeat it on the next task, or keep the `pstack-mode` agent on to keep the rules in context.
 - `/pstack <task>` switches the session to the `pstack-mode` agent, so the playbook's rules stay in context on later turns.
-- Selecting the `pstack-mode` agent does the same with no task attached; mentioning `@pstack` leaves the choice to the model.
-- There is no one-keystroke pin. Switching to another agent leaves the mode, and starting the next task with `/pstack` is what matches a fresh playbook.
+- Selecting the `pstack-mode` agent does the same with no task attached.
+- There is no one-keystroke pin. Switching to another agent leaves the mode, and starting the next task with `@poteto-mode` or `/pstack` matches a fresh playbook.
 
 Mid-chat, "new task" makes the mode match a fresh playbook. `pstack-mode` already delegates every playbook subagent through `pstack_spawn`. To get the same style from a subagent of your own, use `pstack_spawn` with a role.
 
 ## Pick a skill
 
-The default answer is `/pstack`, which runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. Read the skill before you recommend it, and give one example prompt.
+The default answer is `@poteto-mode` (or `/pstack` in the `pstack-mode` agent), which runs most of the others when its steps need them. Name a skill directly when the user wants more or less of something than the playbook gives. Read the skill before you recommend it, and give one example prompt.
 
 | The user wants to | Skill |
 |---|---|
@@ -115,13 +116,13 @@ Close calls:
 
 Not in pstack:
 
-- `control-cli`, `control-ui`, and `deslop` ship with this package.
+- `control-cli`, `control-ui`, and `deslop` are not bundled with this package.
 - Long unattended runs use the `automation` tool: `automation.create` with a cron, an interval, or an event trigger. A project skill is a hand-written `.opencode/skills/<name>/SKILL.md`, and the authoring playbook writes one.
 - pstack has no `/orchestrate` skill. If the slash menu shows `/orchestrate`, another plugin provides it.
 
 ## Playbooks and principles
 
-Playbooks are step lists inside `pstack-mode`, not skills, so they have no slash command. Inside it, describing the task picks one, and these phrases name one directly:
+Playbooks are step lists inside `poteto-mode`, not skills, so they have no slash command. Inside `@poteto-mode` or `pstack-mode`, describing the task picks one, and these phrases name one directly:
 
 - "babysit this pr" or "check on pr 123" runs Babysit. It drives the PR to merge-ready and stops there. It doesn't merge unless the user asks to merge, land, or ship.
 - "land the stack" runs Shipping.
@@ -130,21 +131,21 @@ Playbooks are step lists inside `pstack-mode`, not skills, so they have no slash
 - "full autopilot on this queue" runs Autopilot-full. "autopilot, don't merge" runs Autopilot-stack.
 - "run the eval playbook" runs Eval.
 
-Outside `pstack-mode`, nothing routes a phrase such as "babysit this pr" to the playbook, so start the task with `/pstack`. The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every playbook. covers opening, babysitting, and landing a PR.
+Outside `poteto-mode` / `pstack-mode`, nothing routes a phrase such as "babysit this pr" to the playbook, so start the task with `@poteto-mode` or `/pstack`. The Playbooks section of [`poteto-mode`](../poteto-mode/SKILL.md) lists every playbook. [`opening-a-pr`](../poteto-mode/playbooks/opening-a-pr.md) covers opening, babysitting, and landing a PR.
 
-pstack has no planning skill of its own. For work that spans phases or stacked PRs, asking `/pstack` for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `architect` settles it in code first.
+pstack has no planning skill of its own. For work that spans phases or stacked PRs, asking `@poteto-mode` (or `/pstack`) for a plan runs the [Multi-phase plan playbook](../poteto-mode/playbooks/multi-phase-plan.md), which writes the plan and doesn't implement it. For a design question, the Prototype playbook or `architect` settles it in code first.
 
-Principles are one-rule skills that `pstack-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Naming `principle-<name>` still loads one on demand. lists them.
+Principles are one-rule skills that `poteto-mode` reads and cites in its replies. The user rarely invokes one. They steer with the names instead, as in "apply prove it works. show me the real output." Naming `principle-<name>` still loads one on demand. [`poteto-mode`](../poteto-mode/SKILL.md) lists them.
 
 ## Fix a run that went wrong
 
 | Symptom | Fix |
 |---|---|
-| The mode stopped applying after a few turns | The session switched agents. `/pstack` sets `pstack-mode` for the session; selecting another agent drops it. Start each task with `/pstack`. |
+| The mode stopped applying after a few turns | `@poteto-mode` loads the skill for one message in the current agent; switching agents or sending a new message drops it. Use `/pstack` or select `pstack-mode` to keep it on, or repeat `@poteto-mode`. |
 | A question got treated as the next step of the last task | Say "new task", or say the turn doesn't need the mode. |
 | A new model choice had no effect | `pstack_spawn` re-reads the model file on every call, but an agent's own model binds when the plugin loads. Start a new session. |
 | Runs cost more than expected | See the cost paragraph under Get set up. |
-| A skill didn't load on its own | Only the `pstack` entry is visible to model selection. The rest load when `pstack-mode` reads them by path or the user names one, and it doesn't run every skill. |
+| A skill didn't load on its own | Every skill is hidden from automatic model selection. Mention `@poteto-mode` or another skill id explicitly; `poteto-mode` reads the rest by path, and it doesn't run every skill. |
 | Parallel agents overwrote each other | Give each agent its own worktree, and pass it as `directory`. |
 | An overnight run moved but finished nothing | The `automation` tool needs a check that can pass or fail, not a duration. |
 | The reply claims success from a green build | Ask for the real command, flow, stored value, or profile. That's the prove-it-works principle. |

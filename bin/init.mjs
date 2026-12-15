@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Install pstack into the OpenCode plugin auto-load directory, so no configuration
-// file has to be edited. One command, then `/pstack <task>` works.
+// file has to be edited. One command, then mention `@poteto-mode` in any thread
+// (or run `/pstack <task>`) to start.
 //
 //   opencode-pstack                 install for the current user
 //   opencode-pstack doctor          check loader, skill roots and model routes
@@ -180,9 +181,9 @@ async function install() {
   );
   console.log("");
   console.log("Start it with any of:");
-  console.log("  /pstack <task>          run a task with pstack routing");
+  console.log("  mention @poteto-mode    load the mode skill in the current thread");
+  console.log("  /pstack <task>          switch to pstack-mode and run a task");
   console.log("  select the pstack-mode agent, then type normally");
-  console.log("  mention @pstack         load the entry skill in the current thread");
   console.log("");
   console.log("Optional:");
   console.log("  /pstack-setup           give roles different models (writes one JSON file)");
@@ -246,7 +247,7 @@ async function doctor() {
   if (!existsSync(path.join(PACKAGE_ROOT, "agents", "comment-sicko.md"))) {
     problems.push("package is incomplete: agents/comment-sicko.md is missing");
   }
-  if (shipped.length !== 65) problems.push(`package ships ${shipped.length} skills, expected 65`);
+  if (shipped.length !== 61) problems.push(`package ships ${shipped.length} skills, expected 61`);
   if (playbooks.length !== 22) problems.push(`package ships ${playbooks.length} playbooks, expected 22`);
 
   let upstream = "";
