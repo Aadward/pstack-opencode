@@ -188,6 +188,27 @@ async function checkModels() {
   if (!setup.includes("pstack.models.json")) errors.push("models: setup-pstack does not name pstack.models.json");
 }
 
+/** Code playbooks delegate on their own model route; a generic code default drops that row. */
+async function checkPlaybookRoutes() {
+  const expected = {
+    "bug-fix": "bug-fix",
+    "perf-issue": "perf-issue",
+    "hillclimb": "hillclimb",
+    "feature": "feature, refactoring",
+    "refactoring": "feature, refactoring",
+  };
+  for (const [playbook, route] of Object.entries(expected)) {
+    const file = path.join(ROOT, "skills", "poteto-mode", "playbooks", `${playbook}.md`);
+    const body = await readFile(file, "utf8");
+    if (!body.includes('pstack_spawn({ role: "code", model })')) {
+      errors.push(`playbooks: ${playbook}.md does not pass model to pstack_spawn({ role: "code", model })`);
+    }
+    if (!body.includes(`\`${route}\` route`)) {
+      errors.push(`playbooks: ${playbook}.md does not name the \`${route}\` route`);
+    }
+  }
+}
+
 /**
  * The port must only shrink. `port-baseline.json` names every remaining Cursor
  * dependency, so nothing can be missed by accident: an occurrence leaves the
@@ -241,6 +262,7 @@ async function main() {
   await checkHarness(root);
   await checkAgents();
   await checkModels();
+  await checkPlaybookRoutes();
   await checkPort();
 
   console.log(`checked ${dirs.length} skill(s) in ${root}`);
