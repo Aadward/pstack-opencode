@@ -84,19 +84,21 @@ Read the leaf skill in full for any principle you apply. Each entry names when i
 
 ## Subagents
 
-**Pick the role, then use the model `pstack_spawn` resolves for it.** [`../pstack-harness/SKILL.md`](../pstack-harness/SKILL.md) names the role and the tool. When `model` is omitted, `pstack_spawn` resolves the role's configured route from the model file at the path resolved in [`pstack-harness`](../pstack-harness/SKILL.md#models), then the parent model; in `pstack-mode`, the validated route table at the end of the instructions mirrors that file. Roles are fixed even where the model is not: code, judgment and prose, `swarm workers` (also the default verifier), the panel seats, and the `comment` pass for `no-comments`.
+**For any subagent you spawn directly inside a playbook step, use `pstack_spawn` with the role the work calls for (normally `role: "code"`).** The chat that receives `/poteto-mode` runs the playbook itself. Routed workflow skills (`interrogate`, `swarm`) set their own `role` and `model`. Respect them.
 
-**Defaults, before any configuration exists:**
+**Defaults for every `pstack_spawn` call.** `background: true`, the role's agent mode (each role carries its own permissions; there is no readonly flag that strips MCP), file pointers not inlined context, and an explicit `model` per role, `worker` included. `/pstack-setup` writes `~/.config/opencode/pstack.models.json`, whose per-role entries override the defaults below and the role models in the routed skills (`arena`, `swarm`, `interrogate`). A role with no entry keeps its default (upstream's default below; OpenCode has no default slug, so a missing file or entry inherits the parent model). An entry of `inherit-parent` or `auto` runs the role on the parent model, so omit `model` and spawn the matching role, because OpenCode's agents have no pinned default model (upstream: omit `model` and spawn its general-purpose agent, because `poteto-agent` defaults to Opus 5.5). Each code playbook reads its own entry (`feature, refactoring`, `bug-fix`, `perf-issue`, or `hillclimb`), prose and judgment read `judgment and prose`, and trivial mechanical edits read `swarm workers`. If the model file has no current schema marker (upstream's `# defaults: 3` line; in `pstack.models.json`, the current role keys and `budget` field), an older setup wrote it. Keep honoring its entries, and tell the user once per session to rerun `/pstack-setup`.
 
-- Code, prose, and judgment: the strongest reasoning route this account has, at its highest effort.
-- Trivial mechanical edits: one effort step lower.
-- Diverse review and design panels: one runner per vendor available, at the highest effort each supports. A panel of one vendor is a single opinion, so say that when it is true.
+**Defaults, before any configuration exists (OpenCode has no default slug; keep these upstream defaults as configuration guidance and write the equivalent `provider/model#variant` routes in `pstack.models.json`):**
 
-**Set the level, keep the family.** Start from the role's configured model, then raise it one step for the hardest work, lower it for judgment, and two or more steps for routine work. No role runs above the top effort the harness offers. If the harness rejects a model, never pass it again: fall back to the role default, then to the parent model, and say so.
+- Code, prose, and judgment: Claude Opus 5.5 xhigh with `-fast`.
+- Trivial mechanical edits: Claude Opus 5.5 high with `-fast`.
+- Diverse review and design panels: one runner each on Fable 5.2 high, Opus 5.5 high with `-fast`, and Gemini 4 Neon xhigh.
 
-A second opinion is the same brief on another vendor's model.
+**Fable 5.2 is an exception.** It runs outside a panel only when the user named it for this task or two Opus 5.5 xhigh runs of the same brief failed its check. Say which. Difficulty alone never qualifies.
 
-**You own every subagent's work.** Review the diff and write your own summary.
+**Match the model to the job.** Start from the role's entry or default, keep its family, and set the level the job needs (`provider/model#variant`, where `#variant` is the reasoning level). The `/pstack-setup` budget sets each role's starting level. Panel seats keep their listed level. Raise any other role one step, up to xhigh, for the hardest or subtlest work, lower it one step for judgment, and two or more steps for routine work. No role runs above xhigh. Opus 5.5 always runs its `-fast` route. Verification always runs on the `swarm workers` model (role `worker`), Claude Opus 5.5 high with `-fast` by default. A Gemini seat runs at Gemini 4 Neon xhigh unless its entry names another level. If `pstack_spawn` or the model file rejects a route, never pass it again. Fall back to the role's entry or default, then the calling skill's fallback, then the closest valid route of the same family, then omit `model`. Say so.
+
+You own every subagent's work. Review the diff and write your own summary. A second opinion is the same prompt on another vendor's model.
 
 **Fresh subagents by default.** Give a fix round, a follow-up, a retry, or the next queue item to a fresh subagent with the original brief, every later directive, and the prior agent's report and branch. Resume an existing subagent only when the work needs state that lives in it and is costly to move: its checkout, its uncommitted changes, or a process it still runs.
 
