@@ -1,0 +1,27 @@
+$ node build/acceptance/71-worktree-cleanup-transcript/check.mjs
+list output: "1 session(s):\n- ses_test 2026-12-16T01:02 pstack code"
+transcript output: "# transcript ses_test\n2 message(s); showing 2.\n\n## assistant\nChecked /tmp/wt/issue-71\n\n## tool-call\n[pstack_spawn] {\"directory\":\"/tmp/wt/sibling\"}\n"
+playbook: observable fields only, conservative hold criteria, corrected audit wording, safety/mtime rules intact
+PASS
+
+$ bash -n skills/poteto-mode/scripts/worktree-audit.sh
+exit=0
+
+$ bash scripts/verify.sh
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+agent skill paths: 2 agent file(s) reject relative ../skills/... paths
+commands: 44 registered slash reference(s), 0 invalid
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 6
+checked 61 skill(s) in E:\Temp\opencode\worktrees\pstack-issue-71\skills
+ok
+
+$ git grep -nEi "pinned|sidebar|newest chat|transcript scan|LAST_CHAT|verify-recent-chat" -- skills/poteto-mode/playbooks/worktree-cleanup.md; echo "exit=$?"
+exit=1
