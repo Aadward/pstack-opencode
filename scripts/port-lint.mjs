@@ -33,7 +33,7 @@ export const TOKENS = [
   { id: "task-tool", pattern: /subagent_type|\bTask tool\b|\bgeneralPurpose\b|\bgeneral-purpose\b/, note: "pstack_spawn({role})" },
   { id: "subagent-flags", pattern: /\breadonly:\s*(?:true|false)|environment:\s*"cloud"|cloud_base_branch|file_attachments/, note: 'role: "explore", directory' },
   { id: "agent-mode", pattern: /\bagent mode\b/i, note: "the pstack-* subagent roles; pstack_spawn has no agent-mode flag" },
-  { id: "readonly-prose", pattern: /\breadonly\b(?!\s*__brand)/, markdownOnly: true, note: 'role: "explore" is read-only; no readonly flag strips MCP access' },
+  { id: "readonly-prose", pattern: /\breadonly\b(?!\s*__brand)/, markdownOnly: true, allowTsFence: true, note: 'role: "explore" is read-only; no readonly flag strips MCP access' },
   { id: "background", pattern: /run_in_background/, note: "background: true" },
   { id: "cloud-agent", pattern: /[Cc]ursor cloud agent|\bcloud agents?\b/, note: "worktree + directory" },
   { id: "models-rule", pattern: /pstack-models\.mdc|\.cursor\/rules/, note: "the session role table" },
@@ -112,6 +112,33 @@ async function walk(dir, base = dir, out = []) {
   return out;
 }
 
+/** Lines inside Markdown fenced TypeScript blocks, where `readonly` is ordinary TS syntax. */
+function markdownFencedTsLines(lines) {
+  const mask = new Array(lines.length).fill(false);
+  let fence = null;
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    if (!fence) {
+      const open = /^\s*(`{3,}|~{3,})\s*([^\s`]*)/.exec(line);
+      if (open) {
+        fence = {
+          char: open[1][0],
+          length: open[1].length,
+          ts: /^(?:ts|tsx|typescript)$/i.test(open[2]),
+        };
+      }
+      continue;
+    }
+    const trimmed = line.trim();
+    if (trimmed.length >= fence.length && [...trimmed].every((char) => char === fence.char)) {
+      fence = null;
+      continue;
+    }
+    if (fence.ts) mask[i] = true;
+  }
+  return mask;
+}
+
 /** `Map<"file\0token", count>` over the given roots. A line counts once per token. */
 export async function scan(roots = ROOTS, base = REPO_ROOT) {
   const hits = new Map();
@@ -121,11 +148,15 @@ export async function scan(roots = ROOTS, base = REPO_ROOT) {
       const file = root === "." ? rel : `${root}/${rel}`;
       const text = await readFile(path.join(base, root, rel), "utf8");
       const lines = text.split(/\r?\n/);
+      const fencedTs = file.endsWith(".md") ? markdownFencedTsLines(lines) : [];
       for (const token of TOKENS) {
         if (token.markdownOnly && !file.endsWith(".md")) continue;
         if (allowed(file, token.id)) continue;
         let count = 0;
-        for (const line of lines) if (token.pattern.test(line)) count += 1;
+        for (let i = 0; i < lines.length; i += 1) {
+          if (token.allowTsFence && fencedTs[i]) continue;
+          if (token.pattern.test(lines[i])) count += 1;
+        }
         if (count) hits.set(keyOf(file, token.id), count);
       }
     }
@@ -178,6 +209,9 @@ export async function selftest() {
       [
         'Spawn a pstack worker with `pstack_spawn({role: "code"})`.',
         'Brand a type with `{ readonly __brand: "AgentId" }`.',
+        "```ts",
+        "interface X { readonly owner: string; }",
+        "```",
         "The automation has no webhook URL.",
       ].join("\n") + "\n",
     );

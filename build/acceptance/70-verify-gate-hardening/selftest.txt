@@ -1,0 +1,1 @@
+selftest: ok, caught 7 token(s) in the dirty sample, 0 in the clean one

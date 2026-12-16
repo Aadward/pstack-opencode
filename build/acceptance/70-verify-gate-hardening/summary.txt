@@ -1,0 +1,52 @@
+# Issue #70 evidence (branch test/70-verify-gate-hardening)
+
+## node scripts/port-lint.mjs --selftest
+selftest: ok, caught 7 token(s) in the dirty sample, 0 in the clean one
+
+## bash scripts/verify.sh --fast
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+agent skill paths: 2 agent file(s) reject relative ../skills/... paths
+commands: 44 registered slash reference(s), 0 invalid
+subagents: spawn defaults and restored rules match pstack_spawn
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 7
+checked 61 skill(s) in E:\Temp\opencode\worktrees\pstack-issue-70\skills
+ok
+
+## bash scripts/verify.sh
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+agent skill paths: 2 agent file(s) reject relative ../skills/... paths
+commands: 44 registered slash reference(s), 0 invalid
+subagents: spawn defaults and restored rules match pstack_spawn
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 7
+checked 61 skill(s) in E:\Temp\opencode\worktrees\pstack-issue-70\skills
+ok
+
+## node build/acceptance/70-verify-gate-hardening/check.mjs
+ok - harness fixture fails on missing question denial and limitation bullets
+  error: trigger: pstack-harness does not route to ../typescript-best-practices/SKILL.md | error: trigger: pstack-harness does not document no `paths` field | error: trigger: pstack-harness does not document @typescript-best-practices | error: pstack-harness: does not cover the question permission (subagent question denial) | error: pstack-harness: does not cover OpenCode tool limitations (missing A todo tool., A hosted VM., A review-bot product., Cross-session search., A delegated worker that asks., Path-scoped skill triggers.)
+ok - VISIBLE restoration fails verify
+  error: skills: entry-skill injection must stay removed from src/ (no entrySkillBody, ENTRY_ID, or VISIBLE)
+ok - inline pstack editor.add injection fails verify
+  error: skills: inline pstack skill editor injection must stay removed from src/index.ts
+ok - bare skill id inside /pstack example fails verify
+  error: poteto-help/references/recipes.md: skill invocation "/pstack ... tdd it" must name @tdd
+ok - Markdown fenced TS readonly example stays clean
+ok - issue #47 readonly/agent-mode probe still fails verify
+  error: port: skills/recall/SKILL.md: "agent-mode" appears 1x, baseline 0 — new Cursor wording; rewrite it instead of raising the baseline | error: port: skills/recall/SKILL.md: "readonly-prose" appears 1x, baseline 0 — new Cursor wording; rewrite it instead of raising the baseline
+PASS: issue #70 negative fixtures
