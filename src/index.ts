@@ -196,6 +196,26 @@ async function agentBody(file: string, fallback: string): Promise<string> {
   }
 }
 
+function isPstackAgent(agent: string): boolean {
+  return agent === "pstack-mode" || agent.startsWith("pstack-");
+}
+
+/** A session that explicitly activated poteto-mode keeps pstack_spawn even across plugin reloads. */
+function hasPotetoActivation(messages: ReadonlyArray<unknown>): boolean {
+  return messages.some((raw) => {
+    const message = raw as {
+      type?: unknown;
+      skill?: unknown;
+      skills?: ReadonlyArray<{ id?: unknown }>;
+    };
+    if (message?.type === "user") {
+      return message.skills?.some((skill) => String(skill?.id) === "poteto-mode") ?? false;
+    }
+    if (message?.type === "skill") return String(message.skill) === "poteto-mode";
+    return false;
+  });
+}
+
 export default Plugin.define({
   id: "pstack",
   async setup(ctx) {
@@ -216,6 +236,35 @@ export default Plugin.define({
       "You are operating as poteto-mode's full agent style. Read the `poteto-mode` skill's `SKILL.md` in full before doing any work, including its inline Principles index. If no such file exists, stop and tell your parent.",
     );
     const registrations: Array<{ dispose(): Promise<void> }> = [];
+    const potetoSessions = new Set<string>();
+    const checkedPotetoSessions = new Set<string>();
+    const pendingPotetoChecks = new Map<string, Promise<boolean>>();
+
+    async function sessionHasPotetoMode(sessionID: string): Promise<boolean> {
+      if (potetoSessions.has(sessionID)) return true;
+      if (checkedPotetoSessions.has(sessionID)) return false;
+      const existing = pendingPotetoChecks.get(sessionID);
+      if (existing) return existing;
+      const pending = (async () => {
+        try {
+          const messages = await ctx.session.context({ sessionID });
+          const active = hasPotetoActivation(messages);
+          if (active) potetoSessions.add(sessionID);
+          else checkedPotetoSessions.add(sessionID);
+          return active;
+        } catch {
+          return false;
+        } finally {
+          pendingPotetoChecks.delete(sessionID);
+        }
+      })();
+      pendingPotetoChecks.set(sessionID, pending);
+      return pending;
+    }
+
+    async function maySpawn(agent: string, sessionID: string): Promise<boolean> {
+      return isPstackAgent(agent) || (await sessionHasPotetoMode(sessionID));
+    }
 
     for (const issue of models.issues) admin.add(`models: ${issue}`);
     for (const warning of models.warnings) admin.add(`models: ${warning}`);
@@ -344,6 +393,11 @@ export default Plugin.define({
           options: { codemode: false },
           execute: async (raw, context) => {
             const input = raw as SpawnInput;
+            if (!(await maySpawn(context.agent, context.sessionID))) {
+              throw new Error(
+                "pstack_spawn is only available in pstack-mode or after explicit @poteto-mode activation.",
+              );
+            }
             const current = await readModels(ctx);
             const model = input.model ? parseModel(input.model) : spawnModel(current, input.role);
             const directory = input.directory ?? ctx.location.directory;
@@ -408,6 +462,23 @@ export default Plugin.define({
             };
           },
         });
+      }),
+    );
+
+    registrations.push(
+      await ctx.session.hook("prompt", (event) => {
+        if (event.prompt.skills?.some((skill) => String(skill.id) === "poteto-mode")) {
+          potetoSessions.add(event.sessionID);
+          checkedPotetoSessions.delete(event.sessionID);
+        }
+      }),
+    );
+
+    registrations.push(
+      await ctx.session.hook("context", async (event) => {
+        if (!(await maySpawn(event.agent, event.sessionID))) {
+          delete event.tools["pstack_spawn"];
+        }
       }),
     );
 

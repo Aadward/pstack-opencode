@@ -1,0 +1,13 @@
+slice: 78-pstack-spawn-scope
+commands:
+  - node build/acceptance/78-pstack-spawn-scope/check.mjs
+  - bash scripts/verify.sh --fast
+  - bash scripts/verify.sh
+results:
+  - check.mjs: PASS - pstack_spawn scope (normal agent hides + rejects, @poteto-mode allows, non-poteto stays blocked, pstack-mode/pstack-* allowed, resumed user/skill history restores activation)
+  - verify --fast: ok, typecheck passed, spawn scope check passed, port 0
+  - verify: ok, 61 skills, 79 links, 0 invalid commands, port 0
+evidence:
+  - build/acceptance/78-pstack-spawn-scope/check.mjs
+  - build/acceptance/78-pstack-spawn-scope/check.txt
+  - build/acceptance/78-pstack-spawn-scope/verify.txt

@@ -31,7 +31,7 @@ When two roles could take the slice, take the narrower one: `explore` for a ques
 
 ## Delegation
 
-There is one way to delegate: `pstack_spawn({ role, brief, model?, directory?, background?, description? })`. It creates a fresh child session on the `pstack-<role>` agent with that agent's permissions, applies `model`, and returns the child's final report when blocking. Do not use the native `subagent` tool for playbook work: it has no per-call model override, does not block for the report, and does not prepend the worker contract or this binding. `pstack_spawn` also works from a child session, so nested fan-out can stay flat.
+There is one way to delegate: `pstack_spawn({ role, brief, model?, directory?, background?, description? })`. It creates a fresh child session on the `pstack-<role>` agent with that agent's permissions, applies `model`, and returns the child's final report when blocking. Do not use the native `subagent` tool for playbook work: it has no per-call model override, does not block for the report, and does not prepend the worker contract or this binding. `pstack_spawn` also works from a child session, so nested fan-out can stay flat. It is exposed only in `pstack-mode`, its `pstack-*` child sessions, and sessions that explicitly loaded `@poteto-mode`; other OpenCode sessions do not see it.
 
 The brief you pass has three parts, in this order:
 

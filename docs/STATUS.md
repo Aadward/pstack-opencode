@@ -16,7 +16,7 @@ Snapshot: pstack `0.15.51`, upstream commit `d618077`, packaged as `opencode-pst
 | Role permissions enforced | `verify.mjs` asserts every `pstack-*` subagent denies `question`, and `pstack-reviewer` / `pstack-comment` deny `edit`; `pstack.json` skill count must match `skills/` |
 | `/pstack` command | `POST /api/session/{id}/command {name:"pstack", text:"…"}` returned 204; the transcript shows `agent-switched pstack-mode`, then the requested reply |
 | `/pstack-setup` command | handler test: `switch pstack-mode`, then one prompt naming the setup skill path and the models file, with the user's extra note appended |
-| `pstack_spawn` | a run called it with `role: explore`, the child replied `READY`, the parent returned that report |
+| `pstack_spawn` | a run called it with `role: explore`, the child replied `READY`, the parent returned that report; `verify.mjs` and the session-scope acceptance check keep it hidden outside `pstack-mode`/`pstack-*` and sessions that explicitly loaded `@poteto-mode` |
 | Per-role models from a file | with a temp `pstack.models.json`, `debug agents` showed `pstack-code` and `pstack-reviewer` on `opencode-go/deepseek-v4.1-flash`; unset roles stayed `null` (inherit) |
 | Invalid model route is loud | startup log: `[pstack] doctor: models: bug-fix: "opencode-go/not-a-real-model" is not a route this session offers; the role inherits instead` |
 | Model table reaches the router | `pstack-mode` instructions end with the validated role table, naming the routes this session actually offers |

@@ -539,6 +539,25 @@ async function checkPlaybookRoutes() {
   }
 }
 
+/** pstack_spawn stays hidden outside pstack agents and explicit @poteto-mode sessions. */
+async function checkSpawnScope() {
+  const source = await readFile(path.join(ROOT, "src", "index.ts"), "utf8");
+  if (!/agent\s*===\s*"pstack-mode"\s*\|\|\s*agent\.startsWith\("pstack-"\)/.test(source)) {
+    errors.push("spawn scope: pstack-* agents must stay allowed to use pstack_spawn");
+  }
+  for (const [needle, label] of [
+    ['ctx.session.hook("prompt"', "does not track @poteto-mode prompt skills"],
+    ['ctx.session.hook("context"', "does not filter pstack_spawn from session tools"],
+    ['delete event.tools["pstack_spawn"]', "does not hide pstack_spawn from disallowed sessions"],
+    ['String(skill.id) === "poteto-mode"', "does not detect @poteto-mode skill attachments"],
+    ["hasPotetoActivation(messages)", "does not restore activation from session history"],
+    ["pstack_spawn is only available in pstack-mode", "does not guard pstack_spawn execute"],
+  ]) {
+    if (!source.includes(needle)) errors.push(`spawn scope: src/index.ts ${label}`);
+  }
+  console.log("spawn scope: pstack_spawn gated to pstack agents and explicit @poteto-mode sessions");
+}
+
 /** Restored Subagents rules must match pstack_spawn and the harness binding. */
 async function checkPotetoSubagents() {
   const mode = await readFile(path.join(ROOT, "skills", "poteto-mode", "SKILL.md"), "utf8");
@@ -666,6 +685,7 @@ async function main() {
   await checkSkillCommands();
   await checkModels();
   await checkPlaybookRoutes();
+  await checkSpawnScope();
   await checkPotetoSubagents();
   const pathMentions = await checkModelPaths(root);
   console.log(`model paths: ${pathMentions} default-path mention(s), each explaining env overrides`);
