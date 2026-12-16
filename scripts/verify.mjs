@@ -470,6 +470,44 @@ async function checkPlaybookRoutes() {
   }
 }
 
+/** Restored Subagents rules must match pstack_spawn and the harness binding. */
+async function checkPotetoSubagents() {
+  const mode = await readFile(path.join(ROOT, "skills", "poteto-mode", "SKILL.md"), "utf8");
+  const section = mode.split("## Subagents")[1]?.split("\n## ")[0] ?? "";
+  if (!section) {
+    errors.push("subagents: poteto-mode/SKILL.md is missing the Subagents section");
+    return;
+  }
+  for (const banned of ["general-purpose", "generalPurpose", "poteto-agent"]) {
+    if (section.includes(banned)) errors.push(`subagents: names upstream agent "${banned}" as a live delegate`);
+  }
+  if (
+    /\*\*Defaults for every `pstack_spawn` call\.\*\*\s*`background: true`/.test(section) ||
+    !section.includes("blocks and returns the child's report unless you pass `background: true` for parallel fan-out")
+  ) {
+    errors.push("subagents: background default must block; background: true is for parallel fan-out only");
+  }
+  if (!section.includes("omitting `model` uses the role's configured route first, then the parent session model")) {
+    errors.push("subagents: omitted model must resolve the role route before the parent session model");
+  }
+  for (const rule of [
+    "an explicit `model` per role, `worker` included, overrides that route",
+    "Verification always runs on the `swarm workers` model (role `worker`)",
+    "Panel seats keep their listed level.",
+    "**Fable 5.2 is an exception.**",
+    "Fall back to the role's entry or default, then the calling skill's fallback, then the closest valid route of the same family, then omit `model`.",
+    "tell the user once per session to rerun `/pstack-setup`.",
+    "**Fresh subagents by default.**",
+  ]) {
+    if (!section.includes(rule)) errors.push(`subagents: dropped restored rule "${rule}"`);
+  }
+  const interrogate = await readFile(path.join(ROOT, "skills", "interrogate", "SKILL.md"), "utf8");
+  if (!interrogate.includes('pstack_spawn({ role: "code", model, directory })')) {
+    errors.push("interrogate: adversary spawn does not pass the selected route as model");
+  }
+  console.log("subagents: spawn defaults and restored rules match pstack_spawn");
+}
+
 /**
  * Skill prose must point at pstack-harness's model-path rule instead of hardcoding
  * the default home path. The only allowed mentions are lines that explain both env
@@ -559,6 +597,7 @@ async function main() {
   await checkSkillCommands();
   await checkModels();
   await checkPlaybookRoutes();
+  await checkPotetoSubagents();
   const pathMentions = await checkModelPaths(root);
   console.log(`model paths: ${pathMentions} default-path mention(s), each explaining env overrides`);
   await checkPort();

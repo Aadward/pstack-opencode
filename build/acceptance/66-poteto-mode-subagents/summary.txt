@@ -1,0 +1,77 @@
+# Issue #66 acceptance evidence
+
+Branch: fix/66-poteto-mode-subagents
+Working tree: E:/Temp/opencode/worktrees/pstack-issue-66
+
+## Fast gate
+```text
+$ bash scripts/verify.sh --fast
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+agent skill paths: 2 agent file(s) reject relative ../skills/... paths
+commands: 44 registered slash reference(s), 0 invalid
+subagents: spawn defaults and restored rules match pstack_spawn
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 7
+checked 61 skill(s) in E:\Temp\opencode\worktrees\pstack-issue-66\skills
+ok
+```
+
+## Port-lint selftest
+```text
+$ node scripts/port-lint.mjs --selftest
+selftest: ok, caught 7 token(s) in the dirty sample, 0 in the clean one
+```
+
+## Port-lint
+```text
+$ node scripts/port-lint.mjs
+---
+0 entr(ies), 0 occurrence(s)
+```
+
+## Full gate
+```text
+$ bash scripts/verify.sh
+
+> opencode-pstack@0.2.0 typecheck
+> tsc --noEmit
+
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+agent skill paths: 2 agent file(s) reject relative ../skills/... paths
+commands: 44 registered slash reference(s), 0 invalid
+subagents: spawn defaults and restored rules match pstack_spawn
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 0 occurrence(s) in 0 file(s), baseline 0 entr(ies); selftest caught 7
+checked 61 skill(s) in E:\Temp\opencode\worktrees\pstack-issue-66\skills
+ok
+```
+
+## Guard negative probe
+Temporary lines inserted into the Subagents section, then restored: `Spawn a general-purpose helper.` and `**Defaults for every \`pstack_spawn\` call.** \`background: true\`.`
+```text
+$ node scripts/verify.mjs  # with temporary general-purpose + background-default probe
+routing: 22 playbooks on disk, all named in poteto-mode
+trigger: typescript-best-practices routed by path while all skills stay hidden
+links: 79 relative link(s) resolve
+help examples: 25 @skill reference(s) resolve
+agent skill paths: 2 agent file(s) reject relative ../skills/... paths
+commands: 44 registered slash reference(s), 0 invalid
+subagents: spawn defaults and restored rules match pstack_spawn
+model paths: 2 default-path mention(s), each explaining env overrides
+port: 1 occurrence(s) in 1 file(s), baseline 0 entr(ies); selftest caught 7
+checked 61 skill(s) in E:\Temp\opencode\worktrees\pstack-issue-66\skills
+error: subagents: names upstream agent "general-purpose" as a live delegate
+error: subagents: background default must block; background: true is for parallel fan-out only
+error: port: skills/poteto-mode/SKILL.md: "task-tool" appears 1x, baseline 0 — new Cursor wording; rewrite it instead of raising the baseline
+exit=1
+```

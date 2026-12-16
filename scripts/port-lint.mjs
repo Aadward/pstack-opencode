@@ -30,7 +30,7 @@ const TEXT = /\.(md|sh|ts|mjs|js|json|txt|ya?ml)$/;
 
 /** One row per upstream dependency. `note` is the disposition, not decoration. */
 export const TOKENS = [
-  { id: "task-tool", pattern: /subagent_type|\bTask tool\b|\bgeneralPurpose\b/, note: "pstack_spawn({role})" },
+  { id: "task-tool", pattern: /subagent_type|\bTask tool\b|\bgeneralPurpose\b|\bgeneral-purpose\b/, note: "pstack_spawn({role})" },
   { id: "subagent-flags", pattern: /\breadonly:\s*(?:true|false)|environment:\s*"cloud"|cloud_base_branch|file_attachments/, note: 'role: "explore", directory' },
   { id: "agent-mode", pattern: /\bagent mode\b/i, note: "the pstack-* subagent roles; pstack_spawn has no agent-mode flag" },
   { id: "readonly-prose", pattern: /\breadonly\b(?!\s*__brand)/, markdownOnly: true, note: 'role: "explore" is read-only; no readonly flag strips MCP access' },
@@ -170,7 +170,7 @@ export async function selftest() {
       path.join(dir, "bad.md"),
       [
         "Write the rule to `~/.cursor/rules/pstack-models.mdc`.",
-        "Spawn an investigator in agent mode because readonly strips MCP access, then wake a Grok Bot over a webhook.",
+        "Spawn a general-purpose investigator in agent mode because readonly strips MCP access, then wake a Grok Bot over a webhook.",
       ].join("\n") + "\n",
     );
     await writeFile(
@@ -186,7 +186,7 @@ export async function selftest() {
     const seen = [...hits.keys()];
     const bad = seen.filter((key) => ["mild.md", "mild.ts"].includes(splitKey(key)[0]));
     const caught = new Set(seen.filter((key) => splitKey(key)[0] === "bad.md").map((key) => splitKey(key)[1]));
-    const expected = ["agent-mode", "readonly-prose", "grok-bot", "models-rule"];
+    const expected = ["agent-mode", "readonly-prose", "grok-bot", "models-rule", "task-tool"];
     const missing = expected.filter((id) => !caught.has(id));
     if (bad.length || missing.length) {
       throw new Error(`selftest: missing ${missing.join(", ") || "none"} in the dirty sample, flagged the clean one ${bad.length} time(s)`);
