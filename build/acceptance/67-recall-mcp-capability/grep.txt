@@ -1,0 +1,2 @@
+$ grep -nEi 'use `explore` only|needs no MCP|strips MCP' skills/recall/SKILL.md
+exit code: 1
