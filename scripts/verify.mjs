@@ -326,6 +326,46 @@ async function checkPotetoAgent() {
   }
 }
 
+const RELATIVE_SKILL_PATH = /(?<![\w./-])(?:\.\.[\\/])+skills[\\/][^\s`'")\]}>]*/g;
+
+function relativeSkillPaths(text) {
+  return [...text.matchAll(RELATIVE_SKILL_PATH)].map((match) => match[0]);
+}
+
+/**
+ * Agent prompts run in whatever project spawned them, so a `../skills/...` path
+ * resolves only inside this repo. Inject an absolute path instead.
+ */
+async function checkAgentSkillPaths() {
+  const dir = path.join(ROOT, "agents");
+  const files = (await readdir(dir)).filter((name) => name.endsWith(".md"));
+  const probe = "read `../skills/why/SKILL.md` and follow it";
+  if (relativeSkillPaths(probe).length !== 1) {
+    errors.push("agents: relative-skill-path guard selftest did not catch ../skills/why/SKILL.md");
+  }
+  for (const name of files) {
+    const text = await readFile(path.join(dir, name), "utf8");
+    for (const hit of relativeSkillPaths(text)) {
+      errors.push(
+        `agents/${name}: relative skill path "${hit}" does not resolve from a spawned project directory; inject an absolute path or name the skill`,
+      );
+    }
+  }
+  const comment = await readFile(path.join(dir, "comment-sicko.md"), "utf8");
+  if (!comment.includes("`why` skill's `SKILL.md` at the absolute path in your instructions")) {
+    errors.push("agents/comment-sicko.md: why-skill reference must point at the injected absolute path");
+  }
+  const spawnSource = await readFile(path.join(ROOT, "src", "spawn.ts"), "utf8");
+  if (!spawnSource.includes('path.join(root, "why", "SKILL.md")')) {
+    errors.push("spawn: commentInstructions does not inject the absolute why/SKILL.md path");
+  }
+  const plugin = await readFile(path.join(ROOT, "src", "index.ts"), "utf8");
+  if (!plugin.includes("commentInstructions(") || !plugin.includes("agent.instructions = commentPrompt")) {
+    errors.push("agents: src/index.ts does not wire commentInstructions into pstack-comment instructions");
+  }
+  console.log(`agent skill paths: ${files.length} agent file(s) reject relative ../skills/... paths`);
+}
+
 /** OpenCode registers only /pstack and /pstack-setup; skills load with @skill-id. */
 async function checkSkillCommands() {
   const registered = new Set(["pstack", "pstack-setup"]);
@@ -484,6 +524,7 @@ async function main() {
   await checkHelpExamples(root);
   await checkAgents();
   await checkPotetoAgent();
+  await checkAgentSkillPaths();
   await checkSkillCommands();
   await checkModels();
   await checkPlaybookRoutes();
