@@ -1,0 +1,6 @@
+/pstack text: repro <bug> first. if there's a cheap test path, @tdd it. then fix and rerun.
+/pstack skill: [{"id":"tdd","mention":{"start":49,"end":53,"text":"@tdd"}}]
+/pstack file mention: {"start":0,"end":5,"text":"repro"}
+/pstack agent mention: {"start":58,"end":62,"text":"then"}
+/pstack-setup skill: [{"id":"tdd","mention":{"start":406,"end":410,"text":"@tdd"}}]
+PASS
