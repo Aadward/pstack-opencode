@@ -337,13 +337,17 @@ async function checkHelpExamples(root) {
       const masked = code
         .replace(/@[a-z0-9]+(?:-[a-z0-9]+)*(?:-<[^>]+>)?/g, (mention) => " ".repeat(mention.length))
         .replace(/\/(?:pstack|pstack-setup)\b/g, (command) => " ".repeat(command.length));
+      const pstackSpan = /^\/pstack(?:-setup)?\b/i.test(code);
       for (const token of masked.matchAll(/[a-z0-9]+(?:-[a-z0-9]+)*/g)) {
         if (!skillIds.has(token[0])) continue;
         const before = masked.slice(0, token.index).trimEnd();
         const previousWord = /([a-z0-9-]+)$/i.exec(before)?.[1]?.toLowerCase();
         const atStart = before.length === 0;
         const afterPunctuation = before.length > 0 && /[.,;:!?()[\]{}"']/.test(before.at(-1));
-        if (atStart || afterPunctuation || invocationLeads.has(previousWord)) {
+        // Inside /pstack examples every bare skill id is an invocation, except the
+        // ordinary English words `how` and `why`; #70's lead/punctuation rules still apply.
+        const bareInPstack = pstackSpan && token[0] !== "how" && token[0] !== "why";
+        if (atStart || afterPunctuation || invocationLeads.has(previousWord) || bareInPstack) {
           errors.push(`${rel}: skill invocation "${code}" must name @${token[0]}`);
         }
       }

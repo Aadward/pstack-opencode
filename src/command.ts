@@ -9,6 +9,7 @@ export interface CommandDeps {
     delivery: string;
     files?: PromptInput.Prompt["files"];
     agents?: PromptInput.Prompt["agents"];
+    skills?: PromptInput.Prompt["skills"];
   }): Promise<unknown>;
 }
 
@@ -18,9 +19,30 @@ export interface CommandInput {
   delivery: string;
 }
 
+const PSTACK_PREFIX = /^\s*\/pstack\b\s*/i;
+
+type Mention = { start: number; end: number; text: string };
+type Mentioned = { mention?: Mention };
+
+function remapMentions<T extends Mentioned>(
+  items: readonly T[] | undefined,
+  map: (start: number, end: number) => { start: number; end: number } | undefined,
+): T[] | undefined {
+  if (!items) return undefined;
+  return items.map((item) => {
+    if (!item.mention) return item;
+    const mapped = map(item.mention.start, item.mention.end);
+    if (!mapped) {
+      const { mention: _dropped, ...rest } = item;
+      return rest as T;
+    }
+    return { ...item, mention: { ...item.mention, ...mapped } };
+  });
+}
+
 /** `/pstack fix the retry loop` -> `fix the retry loop`. */
 export function taskText(text: string): string {
-  return text.replace(/^\s*\/pstack\b\s*/i, "").trim();
+  return text.replace(PSTACK_PREFIX, "").trim();
 }
 
 export interface SetupPaths {
@@ -40,7 +62,8 @@ export async function runSetupCommand(
 ): Promise<void> {
   await deps.switchAgent({ sessionID, agent: "pstack-mode" });
 
-  const note = prompt.text?.trim();
+  const raw = prompt.text ?? "";
+  const note = raw.trim();
   const text = [
     "Run pstack setup now.",
     `Read ${paths.skill} in full and follow it.`,
@@ -51,7 +74,24 @@ export async function runSetupCommand(
     .filter(Boolean)
     .join("\n");
 
-  await deps.prompt({ sessionID, text, delivery, files: prompt.files, agents: prompt.agents });
+  const noteShift = raw.length - raw.trimStart().length;
+  const noteStart = note ? text.lastIndexOf(note) : -1;
+  const mapMention = (start: number, end: number) => {
+    if (!note || noteStart === -1) return undefined;
+    if (start < noteShift || end > noteShift + note.length) return undefined;
+    const mapped = { start: start - noteShift + noteStart, end: end - noteShift + noteStart };
+    if (mapped.start < 0 || mapped.end > text.length) return undefined;
+    return mapped;
+  };
+
+  await deps.prompt({
+    sessionID,
+    text,
+    delivery,
+    files: remapMentions(prompt.files, mapMention),
+    agents: remapMentions(prompt.agents, mapMention),
+    skills: remapMentions(prompt.skills, mapMention),
+  });
 }
 
 /**
@@ -62,7 +102,10 @@ export async function runPstackCommand(
   deps: CommandDeps,
   { sessionID, prompt, delivery }: CommandInput,
 ): Promise<void> {
-  const text = taskText(prompt.text ?? "");
+  const raw = prompt.text ?? "";
+  const prefix = PSTACK_PREFIX.exec(raw);
+  const shift = prefix ? prefix[0].length : raw.length - raw.trimStart().length;
+  const text = taskText(raw);
   await deps.switchAgent({ sessionID, agent: "pstack-mode" });
 
   if (!text) {
@@ -70,11 +113,18 @@ export async function runPstackCommand(
     return;
   }
 
+  const mapMention = (start: number, end: number) => {
+    const mapped = { start: start - shift, end: end - shift };
+    if (mapped.start < 0 || mapped.end < mapped.start || mapped.end > text.length) return undefined;
+    return mapped;
+  };
+
   await deps.prompt({
     sessionID,
     text,
     delivery,
-    files: prompt.files,
-    agents: prompt.agents,
+    files: remapMentions(prompt.files, mapMention),
+    agents: remapMentions(prompt.agents, mapMention),
+    skills: remapMentions(prompt.skills, mapMention),
   });
 }
