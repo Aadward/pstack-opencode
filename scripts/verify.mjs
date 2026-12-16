@@ -71,6 +71,37 @@ async function checkSkills(root) {
   return dirs;
 }
 
+/** Every object literal passed straight to `editor.add(...)`, with nested braces intact. */
+function editorAddObjects(source) {
+  const objects = [];
+  for (const match of source.matchAll(/\beditor\s*\.\s*add\s*\(/g)) {
+    let at = match.index + match[0].length;
+    while (at < source.length && /\s/.test(source[at])) at += 1;
+    if (source[at] !== "{") continue;
+    const start = at;
+    let depth = 0;
+    let quote = null;
+    for (; at < source.length; at += 1) {
+      const char = source[at];
+      if (quote) {
+        if (char === "\\") at += 1;
+        else if (char === quote) quote = null;
+        continue;
+      }
+      if (char === '"' || char === "'" || char === "`") quote = char;
+      else if (char === "{") depth += 1;
+      else if (char === "}") {
+        depth -= 1;
+        if (depth === 0) {
+          objects.push(source.slice(start, at + 1));
+          break;
+        }
+      }
+    }
+  }
+  return objects;
+}
+
 /** Every skill stays hidden from model selection; there is no entry-skill injection. */
 async function checkSkillRegistration() {
   const source = await readFile(path.join(ROOT, "src", "index.ts"), "utf8");
@@ -82,8 +113,13 @@ async function checkSkillRegistration() {
     const value = match[1].trim();
     if (value !== "false") errors.push(`skills: autoinvoke must be false, found "${value}"`);
   }
-  if (/entrySkillBody|\bENTRY_ID\b/.test(`${source}\n${loader}`)) {
-    errors.push("skills: entry-skill injection must stay removed from src/");
+  if (/entrySkillBody|\bENTRY_ID\b|\bVISIBLE\b/.test(`${source}\n${loader}`)) {
+    errors.push("skills: entry-skill injection must stay removed from src/ (no entrySkillBody, ENTRY_ID, or VISIBLE)");
+  }
+  const inline = editorAddObjects(source).some((object) => /\bid\s*:\s*["'`]pstack["'`]/.test(object));
+  const direct = /\beditor\s*\.\s*(?:add|update|remove)\s*\(\s*["'`]pstack["'`]/.test(source);
+  if (inline || direct) {
+    errors.push('skills: inline pstack skill editor injection must stay removed from src/index.ts');
   }
 }
 
@@ -176,11 +212,33 @@ async function checkHarness(root) {
     ["@poteto-mode", "the @poteto-mode entry outside pstack-mode"],
     ["pstack.models.json", "model-file resolution"],
     ["background: true", "background delegation"],
-    ["question", "the question permission"],
-    ["does not have", "OpenCode tool limitations"],
   ];
   for (const [needle, label] of coverage) {
     if (!body.includes(needle)) errors.push(`pstack-harness: does not cover ${label} (${needle})`);
+  }
+  if (!/subagents\s+deny\s+the\s+`question`\s+tool/i.test(body)) {
+    errors.push("pstack-harness: does not cover the question permission (subagent question denial)");
+  }
+  const limitations = [
+    "A todo tool.",
+    "A hosted VM.",
+    "A review-bot product.",
+    "Cross-session search.",
+    "A delegated worker that asks.",
+    "Path-scoped skill triggers.",
+  ];
+  const heading = /^## What this harness does not have\s*$/m.exec(body);
+  if (!heading) {
+    errors.push('pstack-harness: does not cover OpenCode tool limitations (missing "What this harness does not have" section)');
+  } else {
+    const after = body.slice(heading.index + heading[0].length);
+    const next = /^##\s/m.exec(after);
+    const section = next ? after.slice(0, next.index) : after;
+    const bullets = [...section.matchAll(/^\s*-\s+(.+)$/gm)].map((match) => match[1]);
+    const missing = limitations.filter((needle) => !bullets.some((bullet) => bullet.includes(needle)));
+    if (missing.length) {
+      errors.push(`pstack-harness: does not cover OpenCode tool limitations (missing ${missing.join(", ")})`);
+    }
   }
 
   let checked = 0;
@@ -259,6 +317,7 @@ async function checkHelpExamples(root) {
       .map((entry) => entry.name),
   );
   const files = ["poteto-help/references/recipes.md", "poteto-help/references/prompting.md"];
+  const invocationLeads = new Set(["then", "use", "ask", "with", "and", "or", "please", "do", "run"]);
   let references = 0;
 
   for (const rel of files) {
@@ -275,11 +334,17 @@ async function checkHelpExamples(root) {
           errors.push(`${rel}: /${slash[1]} is not a registered slash command; use @${slash[1]}`);
         }
       }
-      const bare = code.replace(/^@/, "");
-      if (code.startsWith("/") || code.startsWith("@")) continue;
-      for (const id of skillIds) {
-        if (bare === id || bare.startsWith(`${id} `)) {
-          errors.push(`${rel}: skill invocation "${code}" must name @${id}`);
+      const masked = code
+        .replace(/@[a-z0-9]+(?:-[a-z0-9]+)*(?:-<[^>]+>)?/g, (mention) => " ".repeat(mention.length))
+        .replace(/\/(?:pstack|pstack-setup)\b/g, (command) => " ".repeat(command.length));
+      for (const token of masked.matchAll(/[a-z0-9]+(?:-[a-z0-9]+)*/g)) {
+        if (!skillIds.has(token[0])) continue;
+        const before = masked.slice(0, token.index).trimEnd();
+        const previousWord = /([a-z0-9-]+)$/i.exec(before)?.[1]?.toLowerCase();
+        const atStart = before.length === 0;
+        const afterPunctuation = before.length > 0 && /[.,;:!?()[\]{}"']/.test(before.at(-1));
+        if (atStart || afterPunctuation || invocationLeads.has(previousWord)) {
+          errors.push(`${rel}: skill invocation "${code}" must name @${token[0]}`);
         }
       }
     }

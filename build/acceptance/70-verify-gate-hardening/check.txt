@@ -1,0 +1,12 @@
+ok - harness fixture fails on missing question denial and limitation bullets
+  error: trigger: pstack-harness does not route to ../typescript-best-practices/SKILL.md | error: trigger: pstack-harness does not document no `paths` field | error: trigger: pstack-harness does not document @typescript-best-practices | error: pstack-harness: does not cover the question permission (subagent question denial) | error: pstack-harness: does not cover OpenCode tool limitations (missing A todo tool., A hosted VM., A review-bot product., Cross-session search., A delegated worker that asks., Path-scoped skill triggers.)
+ok - VISIBLE restoration fails verify
+  error: skills: entry-skill injection must stay removed from src/ (no entrySkillBody, ENTRY_ID, or VISIBLE)
+ok - inline pstack editor.add injection fails verify
+  error: skills: inline pstack skill editor injection must stay removed from src/index.ts
+ok - bare skill id inside /pstack example fails verify
+  error: poteto-help/references/recipes.md: skill invocation "/pstack ... tdd it" must name @tdd
+ok - Markdown fenced TS readonly example stays clean
+ok - issue #47 readonly/agent-mode probe still fails verify
+  error: port: skills/recall/SKILL.md: "agent-mode" appears 1x, baseline 0 — new Cursor wording; rewrite it instead of raising the baseline | error: port: skills/recall/SKILL.md: "readonly-prose" appears 1x, baseline 0 — new Cursor wording; rewrite it instead of raising the baseline
+PASS: issue #70 negative fixtures
