@@ -221,6 +221,36 @@ async function checkAutopilotFull() {
   }
 }
 
+/** Worktree cleanup must ask only for observable pstack_transcript fields and keep conservative holds. */
+async function checkWorktreeCleanup() {
+  const file = path.join(ROOT, "skills", "poteto-mode", "playbooks", "worktree-cleanup.md");
+  const body = await readFile(file, "utf8");
+  const forbidden = [
+    [/\bongoing\b/i, 'asks for an unobservable "ongoing" status'],
+    [/never show up in the audit/i, "keeps the false audit claim"],
+    [/\bpinned\b|sidebar|newest chat|transcript scan|LAST_CHAT|verify-recent-chat/i, "keeps retired chat wording"],
+  ];
+  for (const [pattern, label] of forbidden) {
+    if (pattern.test(body)) errors.push(`worktree-cleanup: ${label}`);
+  }
+  for (const needle of [
+    "`pstack_transcript({ list: true })`",
+    "`pstack_transcript({ session_id })`",
+    "id, last-updated timestamp, and title",
+    "no running status or working directory",
+    "Keep a candidate",
+    "ambiguous or truncated",
+    "modified in the last 4 days",
+    "`RECENT=yes`",
+    "`wip:N`",
+    "`git worktree remove --force <path>`",
+    "ordinary `git worktree list` entries, so the audit lists them",
+    "no session title or transcript mentions",
+  ]) {
+    if (!body.includes(needle)) errors.push(`worktree-cleanup: missing ${needle}`);
+  }
+}
+
 /** OpenCode loads skills with @skill-id, not bare names or unregistered slash commands. */
 async function checkHelpExamples(root) {
   const skillIds = new Set(
@@ -521,6 +551,7 @@ async function main() {
   await checkTypescriptTrigger(root);
   await checkHarness(root);
   await checkAutopilotFull();
+  await checkWorktreeCleanup();
   await checkHelpExamples(root);
   await checkAgents();
   await checkPotetoAgent();
