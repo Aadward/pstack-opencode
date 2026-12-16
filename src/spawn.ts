@@ -73,6 +73,16 @@ export function spawnAgentId(role: SpawnInput["role"]): string {
   return `pstack-${role}`;
 }
 
+/** The comment persona runs from any project directory, so the why skill arrives as an absolute path. */
+export function commentInstructions(root: string, prompt: string): string {
+  const why = path.join(root, "why", "SKILL.md");
+  return [
+    prompt.trim(),
+    "",
+    `The \`why\` skill's \`SKILL.md\` is at ${why}. Read that absolute path when judging a claimed keep; do not resolve a relative skills path from the working directory.`,
+  ].join("\n");
+}
+
 export function briefWithContract(
   root: string,
   role: SpawnInput["role"],

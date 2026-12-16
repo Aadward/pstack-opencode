@@ -1,0 +1,5 @@
+outside cwd: E:\Temp\pstack-comment-cwd-YMZDc9
+comment instructions: load why skill from E:\Temp\opencode\worktrees\pstack-issue-68\skills\why\SKILL.md (exists)
+no-comments: skill-relative why link intact
+guard selftest: injected ../skills/why/SKILL.md rejected with exit 1
+PASS

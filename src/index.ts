@@ -20,6 +20,7 @@ import {
 import {
   SPAWN_SCHEMA,
   briefWithContract,
+  commentInstructions,
   lastAssistantText,
   parseModel,
   spawnAgentId,
@@ -203,9 +204,12 @@ export default Plugin.define({
     const admin = new Report();
     const skills = await loadSkills(SKILLS_ROOT);
     const models = await readModels(ctx);
-    const commentPrompt = await agentBody(
-      "comment-sicko.md",
-      "You are comment-sicko. Delete comments and flag workaround code in the caller's scope. Report only; never edit application code.",
+    const commentPrompt = commentInstructions(
+      SKILLS_ROOT,
+      await agentBody(
+        "comment-sicko.md",
+        "You are comment-sicko. Delete comments and flag workaround code in the caller's scope. Report only; never edit application code.",
+      ),
     );
     const potetoPrompt = await agentBody(
       "poteto-agent.md",
