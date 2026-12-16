@@ -1,0 +1,5 @@
+ok - bare tdd replacing @tdd in a /pstack recipe
+  error: poteto-help/references/recipes.md: skill invocation "/pstack repro <bug> first. if there's a cheap test path, tdd it. then fix and rerun." must name @tdd
+ok - bare tdd mid-sentence inside a /pstack example
+  error: poteto-help/references/recipes.md: skill invocation "/pstack repro bug using tdd" must name @tdd
+PASS: verify catches bare skill names inside /pstack examples

@@ -1,0 +1,51 @@
+== handler-check (pre-fix vs origin/main) ==
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+undefined !== 1
+
+    at file:///E:/Temp/opencode/worktrees/pstack-issue-69/build/acceptance/69-command-skill-attachments/handler-check.mjs:60:8 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: 1,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.13.0
+== verify-regression (pre-fix vs origin/main) ==
+ok - bare tdd replacing @tdd in a /pstack recipe
+  error: poteto-help/references/recipes.md: skill invocation "/pstack repro <bug> first. if there's a cheap test path, tdd it. then fix and rerun." must name @tdd
+file:///E:/Temp/opencode/worktrees/pstack-issue-69/build/acceptance/69-command-skill-attachments/verify-regression.mjs:37
+      throw new Error(`verify passed even though ${fixture.name}`);
+            ^
+
+Error: verify passed even though bare tdd mid-sentence inside a /pstack example
+    at file:///E:/Temp/opencode/worktrees/pstack-issue-69/build/acceptance/69-command-skill-attachments/verify-regression.mjs:37:13
+
+Node.js v26.13.0
+== runtime-check (pre-fix vs origin/main) ==
+opencode: opencode v2.5.1 (C:\Users\沈钰杭\AppData\Local\Programs\@opencode-aidesktop\resources\opencode-cli.exe)
+session: ses_d83995e14ffe0FaOuXotSDj0fm
+user message text: "repro <bug> first. if there's a cheap test path, @tdd it. then fix and rerun."
+activated skill: undefined
+server stdout:
+server listening on http://127.0.0.1:3447
+server password h4CFYykxGQCIMw17LnY2iWJR0-NdmcKMekKu2bWMG5Y
+
+server stderr:
+[pstack] loaded 61 skills, 7 agents, 2 commands, 2 tools, 1 guard from E:\Temp\opencode\worktrees\pstack-issue-69\skills
+[pstack] models: none, every role inherits
+
+file:///E:/Temp/opencode/worktrees/pstack-issue-69/build/acceptance/69-command-skill-attachments/runtime-check.mjs:170
+    throw new Error("tdd skill was not activated by /pstack ... @tdd");
+          ^
+
+Error: tdd skill was not activated by /pstack ... @tdd
+    at file:///E:/Temp/opencode/worktrees/pstack-issue-69/build/acceptance/69-command-skill-attachments/runtime-check.mjs:170:11
+
+Node.js v26.13.0

@@ -1,0 +1,5 @@
+opencode: opencode v2.5.1 (C:\Users\沈钰杭\AppData\Local\Programs\@opencode-aidesktop\resources\opencode-cli.exe)
+session: ses_d8398fd25ffeRW6PNxPJ5wuwIo
+user message text: "repro <bug> first. if there's a cheap test path, @tdd it. then fix and rerun."
+activated skill: {"id":"tdd","name":"tdd","mention":{"start":49,"end":53,"text":"@tdd"},"textPrefix":"<skill_content name=\"tdd\">\n# Skill: tdd\n\n# TDD Bug Fix\n\nWhen fixing a bug with a"}
+PASS: /pstack ... @tdd activated the tdd skill at runtime
