@@ -1,0 +1,9 @@
+ok - normal opencode session hides pstack_spawn and rejects execute
+ok - explicit @poteto-mode prompt allows pstack_spawn in the same session
+ok - non-poteto skill attachment stays blocked
+ok - pstack-mode and pstack-* children keep pstack_spawn
+ok - resumed session restores activation from persisted user skills
+ok - resumed session restores activation from persisted skill message
+ok - persisted non-poteto skills stay blocked
+context history reads: 8
+PASS: pstack_spawn scope
